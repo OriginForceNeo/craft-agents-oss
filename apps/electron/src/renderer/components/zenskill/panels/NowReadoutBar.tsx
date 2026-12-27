@@ -50,7 +50,7 @@ function DotMeter({ lit, tone = 'primary' }: { lit: number; tone?: 'primary' | '
 }
 
 function CellLabel({ children }: { children: React.ReactNode }) {
-  return <div className="mb-1.5 text-[11px] text-muted-foreground">{children}</div>
+  return <div className="mb-1.5 text-caption text-muted-foreground">{children}</div>
 }
 
 export function NowReadoutBar({ loop, energy, attention, delegation }: NowReadoutBarProps) {
@@ -102,21 +102,21 @@ export function NowReadoutBar({ loop, energy, attention, delegation }: NowReadou
           <>
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-semibold tabular-nums leading-none">{current}</span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-caption text-muted-foreground">
                 / {max} {t('zenskill.unit.point', '点')}
               </span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
               <div className="h-full rounded-full bg-primary" style={{ width: `${pct * 100}%` }} />
             </div>
-            <div className="mt-1.5 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 text-caption text-muted-foreground">
               {pending > 0
                 ? t('zenskill.readout.energyRecovering', '恢复中 +{n} 点', { n: pending })
                 : t('zenskill.readout.energyUsed', '已用 {n} 点', { n: max - current })}
             </div>
           </>
         ) : (
-          <span className="text-[11px] italic text-muted-foreground">
+          <span className="text-caption italic text-muted-foreground">
             {t('zenskill.state.empty', '暂无读数')}
           </span>
         )}
@@ -130,8 +130,8 @@ export function NowReadoutBar({ loop, energy, attention, delegation }: NowReadou
             <span
               className={
                 upperBound
-                  ? 'inline-flex items-center rounded-full border border-info/40 px-2 py-0.5 text-[11px] text-info'
-                  : 'inline-flex items-center rounded-full border border-border/40 px-2 py-0.5 text-[11px] text-foreground/80'
+                  ? 'inline-flex items-center rounded-full border border-info/40 px-2 py-0.5 text-caption text-info'
+                  : 'inline-flex items-center rounded-full border border-border/40 px-2 py-0.5 text-caption text-foreground/80'
               }
               title={upperBound ? t('zenskill.readout.atMost', '至多') : undefined}
             >
@@ -141,14 +141,14 @@ export function NowReadoutBar({ loop, energy, attention, delegation }: NowReadou
             <div className="mt-2">
               <DotMeter lit={attentionLit} />
             </div>
-            <div className="mt-1.5 text-[11px] text-muted-foreground">
+            <div className="mt-1.5 text-caption text-muted-foreground">
               {upperBound
                 ? t('zenskill.readout.attentionUpperHint', '近期深度占用暂时读不到，此值为上限')
                 : t('zenskill.readout.attentionAvailable', '深度块可用')}
             </div>
           </>
         ) : (
-          <span className="text-[11px] italic text-muted-foreground">
+          <span className="text-caption italic text-muted-foreground">
             {t('zenskill.state.empty', '暂无读数')}
           </span>
         )}
@@ -157,13 +157,13 @@ export function NowReadoutBar({ loop, energy, attention, delegation }: NowReadou
       {/* 回路 */}
       <div className="min-w-0">
         <CellLabel>{t('zenskill.readout.loop', '回路')}</CellLabel>
-        <span className="inline-flex items-center rounded-full border border-border/40 px-2 py-0.5 text-[11px] text-foreground/80">
+        <span className="inline-flex items-center rounded-full border border-border/40 px-2 py-0.5 text-caption text-foreground/80">
           {loopText}
         </span>
         <div className="mt-2">
           <DotMeter lit={activeCount} tone={concept ? 'muted' : 'primary'} />
         </div>
-        <div className="mt-1.5 text-[11px] text-muted-foreground">
+        <div className="mt-1.5 text-caption text-muted-foreground">
           {channel ?? t('zenskill.readout.loopIdle', '暂无在跑回路')}
           {ratioPct !== null ? ` · ${t('zenskill.readout.delegation', '智能体承担')} ${ratioPct}%` : ''}
         </div>

@@ -150,7 +150,7 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
   const failed = !!goals.error || !!actions.error
 
   if (!workspaceId) {
-    return <div className="p-6 text-[13px] text-neutral">未连接 ZenSkill 工作区。</div>
+    return <div className="p-6 text-sm text-neutral">未连接 ZenSkill 工作区。</div>
   }
 
   return (
@@ -161,10 +161,10 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
       <section className="rounded-[14px] border border-border bg-card p-4">
         <header className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-semibold text-foreground">里程碑</h2>
+            <h2 className="text-sm font-semibold text-foreground">里程碑</h2>
             <span className="text-[11.5px] text-neutral">里程碑 · {rows.length} 项</span>
           </div>
-          <span className="text-[11px] text-neutral">目标的新建与编辑在「画像」页</span>
+          <span className="text-caption text-neutral">目标的新建与编辑在「画像」页</span>
         </header>
 
         {loading && <p className="text-[12.5px] text-neutral">载入中…</p>}
@@ -181,15 +181,15 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
               <li key={goal.goal_id ?? i}
                   className="flex items-start gap-3 border-l-2 pl-3 py-2"
                   style={{ borderColor: state === 'overdue' ? 'var(--destructive)' : state === 'done' ? 'var(--success)' : 'var(--border)' }}>
-                <span className={`shrink-0 rounded-full px-2 py-[2px] text-[11px] ${STATE_CLASS[state]}`}>
+                <span className={`shrink-0 rounded-full px-2 py-[2px] text-caption ${STATE_CLASS[state]}`}>
                   {STATE_LABEL[state]}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="truncate text-[13px] font-medium text-foreground">
+                    <span className="truncate text-sm font-medium text-foreground">
                       {DIM_LABEL[goal.dimension ?? ''] ?? goal.dimension ?? '目标'}
                     </span>
-                    <span className="text-[11px] text-neutral">
+                    <span className="text-caption text-neutral">
                       {typeof goal.progress_pct === 'number' ? `${Math.round(goal.progress_pct)}%` : ''}
                       {goal.deadline ? ` · 截止 ${goal.deadline}` : ''}
                     </span>
@@ -227,12 +227,12 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
             <button type="button"
                     disabled={busy === 'action_add'}
                     onClick={() => void Promise.all(overdue.map((r) => convert(r.goal))).then(() => { /* 已由 toast 反馈 */ })}
-                    className="rounded-md bg-accent px-2.5 py-1 text-[12px] text-white disabled:opacity-50">
+                    className="rounded-md bg-accent px-2.5 py-1 text-xs text-white disabled:opacity-50">
               全部转 P0 待办
             </button>
             <button type="button"
                     onClick={() => toast.info('已忽略本次提醒（里程碑保留）')}
-                    className="rounded-md border border-border px-2.5 py-1 text-[12px] text-neutral">
+                    className="rounded-md border border-border px-2.5 py-1 text-xs text-neutral">
               保留里程碑
             </button>
           </div>
@@ -244,7 +244,7 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
         <div className="mb-2 flex items-center gap-2">
           <Link2 className="h-4 w-4 text-accent" />
           <h2 className="text-[13.5px] font-semibold text-foreground">里程碑 ↔ 待办</h2>
-          <span className="text-[11px] text-neutral">标题前缀「[计划] 」即视为绑定</span>
+          <span className="text-caption text-neutral">标题前缀「[计划] 」即视为绑定</span>
         </div>
         {!loading && rows.length === 0 && (
           <EmptyState
@@ -255,7 +255,7 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
           <div key={goal.goal_id ?? i} className="border-t border-border py-2 first:border-t-0">
             <div className="flex items-center justify-between">
               <span className="text-[12.5px] text-foreground">{key}</span>
-              <span className="text-[11px] text-neutral">{bound.length} 条待办</span>
+              <span className="text-caption text-neutral">{bound.length} 条待办</span>
             </div>
             {bound.map((a) => (
               <div key={a.action_id} className="mt-1 flex items-center gap-2 pl-2">
@@ -268,7 +268,7 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
               </div>
             ))}
             {bound.length === 0 && (
-              <p className="mt-1 text-[11px] text-neutral">未绑定。点上方「转 P0 待办」可自动建一条。</p>
+              <p className="mt-1 text-caption text-neutral">未绑定。点上方「转 P0 待办」可自动建一条。</p>
             )}
           </div>
         ))}
@@ -288,18 +288,18 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
         {rows.length > 0 && (
         <div className="flex gap-6">
           <div>
-            <div className="text-[20px] font-semibold text-foreground">{withTodo}/{rows.length}</div>
-            <div className="text-[11px] text-neutral">有对应待办</div>
+            <div className="text-xl font-semibold text-foreground">{withTodo}/{rows.length}</div>
+            <div className="text-caption text-neutral">有对应待办</div>
           </div>
           <div>
-            <div className="text-[20px] font-semibold text-destructive">{overdue.length}</div>
-            <div className="text-[11px] text-neutral">逾期</div>
+            <div className="text-xl font-semibold text-destructive">{overdue.length}</div>
+            <div className="text-caption text-neutral">逾期</div>
           </div>
           <div>
-            <div className="text-[20px] font-semibold text-success">
+            <div className="text-xl font-semibold text-success">
               {rows.filter((r) => r.state === 'done').length}
             </div>
-            <div className="text-[11px] text-neutral">已完成</div>
+            <div className="text-caption text-neutral">已完成</div>
           </div>
         </div>
         )}

@@ -69,7 +69,7 @@ const SectionCard: React.FC<{ title: React.ReactNode; icon: React.ReactNode; asi
     <div className="mb-2 flex items-center gap-2">
       {icon}
       <h2 className="text-[13.5px] font-semibold text-foreground">{title}</h2>
-      {aside && <span className="text-[11px] text-neutral">{aside}</span>}
+      {aside && <span className="text-caption text-neutral">{aside}</span>}
     </div>
     {children}
   </section>
@@ -133,7 +133,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
   const go = (route: Route) => navigate(route)
 
   if (!workspaceId) {
-    return <div className="p-6 text-[13px] text-neutral">未连接 ZenSkill 工作区。</div>
+    return <div className="p-6 text-sm text-neutral">未连接 ZenSkill 工作区。</div>
   }
 
   const slow = growth.loading || memory.loading || persona.loading
@@ -149,7 +149,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
         subtitle="智能体的身份、边界与能力范围。这一页决定它怎么和你说话。"
         actions={
           <button type="button" onClick={() => setShowSnapshot((v) => !v)}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-foreground hover:bg-muted">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground hover:bg-muted">
             {showSnapshot ? '收起设定快照' : '查看设定快照'}
           </button>
         }
@@ -167,9 +167,9 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-[18px] font-semibold text-foreground">智能体</span>
+              <span className="text-lg font-semibold text-foreground">智能体</span>
               {levelLabel && (
-                <span className="rounded-full bg-accent/12 px-2 py-[2px] text-[11px] text-accent">{levelLabel}</span>
+                <span className="rounded-full bg-accent/12 px-2 py-[2px] text-caption text-accent">{levelLabel}</span>
               )}
             </div>
             <p className="mt-1 text-[11.5px] text-neutral">
@@ -177,7 +177,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
             </p>
             <div className="mt-2 flex flex-wrap gap-[6px]">
               {BOUNDARIES.map((b) => (
-                <span key={b} className="rounded-full border border-border px-2 py-[1px] text-[11px] text-neutral">{b}</span>
+                <span key={b} className="rounded-full border border-border px-2 py-[1px] text-caption text-neutral">{b}</span>
               ))}
             </div>
           </div>
@@ -189,8 +189,8 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
                    aside="口吻与主动度改完即存；边界只读">
         <div className="mb-3">
           <div className="mb-1 flex items-baseline gap-2">
-            <span className="text-[12px] font-medium text-foreground">口吻</span>
-            <span className="text-[11px] text-neutral">来源 persona.json</span>
+            <span className="text-xs font-medium text-foreground">口吻</span>
+            <span className="text-caption text-neutral">来源 persona.json</span>
           </div>
           {(personaData?.modes ?? []).length === 0 && (
             <EmptyState title="读不到人称模式" hint="persona_mode 未返回模式表；稍后重试或检查引擎是否可用。" />
@@ -201,7 +201,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
               return (
                 <button key={m.id} type="button" disabled={busy === 'persona_mode'}
                         onClick={() => void runTool('persona_mode', { action: 'set', mode: m.id }, `口吻已切到「${m.name}」`)}
-                        className={`rounded-md border px-2.5 py-1 text-[12px] disabled:opacity-50 ${
+                        className={`rounded-md border px-2.5 py-1 text-xs disabled:opacity-50 ${
                           on ? 'border-accent bg-accent/10 text-accent' : 'border-border text-neutral hover:bg-muted'}`}>
                   {m.name}{m.pronoun ? ` · ${m.pronoun}` : ''}
                 </button>
@@ -212,8 +212,8 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
 
         <div className="mb-3">
           <div className="mb-1 flex items-baseline gap-2">
-            <span className="text-[12px] font-medium text-foreground">主动度</span>
-            <span className="text-[11px] text-neutral">建议推送的强度 · progression_mode</span>
+            <span className="text-xs font-medium text-foreground">主动度</span>
+            <span className="text-caption text-neutral">建议推送的强度 · progression_mode</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {Object.keys(PROG_LABELS).map((m) => {
@@ -221,7 +221,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
               return (
                 <button key={m} type="button" disabled={busy === 'progression_mode'}
                         onClick={() => void runTool('progression_mode', { mode: m }, `主动度已切到「${PROG_LABELS[m]}」`)}
-                        className={`rounded-md border px-2.5 py-1 text-[12px] disabled:opacity-50 ${
+                        className={`rounded-md border px-2.5 py-1 text-xs disabled:opacity-50 ${
                           on ? 'border-accent bg-accent/10 text-accent' : 'border-border text-neutral hover:bg-muted'}`}>
                   {PROG_LABELS[m]}
                 </button>
@@ -232,8 +232,8 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
 
         <div>
           <div className="mb-1 flex items-baseline gap-2">
-            <span className="text-[12px] font-medium text-foreground">边界</span>
-            <span className="text-[11px] text-neutral">只读</span>
+            <span className="text-xs font-medium text-foreground">边界</span>
+            <span className="text-caption text-neutral">只读</span>
           </div>
           {PRINCIPLE_LINES.map((l) => (
             <div key={l} className="flex items-start gap-2 py-[3px]">
@@ -249,8 +249,8 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
         <div className="grid grid-cols-2 gap-3">
           <button type="button" onClick={() => go('zenskill/memory' as Route)}
                   className="rounded-[10px] border border-border p-3 text-left hover:bg-muted">
-            <div className="flex items-center gap-1 text-[11px] text-neutral"><Brain className="h-3 w-3" />记忆</div>
-            <div className="text-[19px] font-semibold text-foreground">
+            <div className="flex items-center gap-1 text-caption text-neutral"><Brain className="h-3 w-3" />记忆</div>
+            <div className="text-xl font-semibold text-foreground">
               {slow ? '…' : memoryCount}
               <span className="ml-1 text-[10.5px] font-normal text-neutral">
                 {slow ? '' : addedToday > 0 ? `今日 +${addedToday}` : '今日 +0'}
@@ -259,18 +259,18 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
           </button>
           <button type="button" onClick={() => go('zenskill/skill-market' as Route)}
                   className="rounded-[10px] border border-border p-3 text-left hover:bg-muted">
-            <div className="flex items-center gap-1 text-[11px] text-neutral"><Store className="h-3 w-3" />技能</div>
-            <div className="text-[19px] font-semibold text-foreground">{slow ? '…' : skillCount}</div>
+            <div className="flex items-center gap-1 text-caption text-neutral"><Store className="h-3 w-3" />技能</div>
+            <div className="text-xl font-semibold text-foreground">{slow ? '…' : skillCount}</div>
           </button>
           <div className="rounded-[10px] border border-dashed border-border p-3">
-            <div className="flex items-center gap-1 text-[11px] text-neutral"><Repeat className="h-3 w-3" />自动化</div>
-            <div className="text-[19px] font-semibold text-foreground">{slow ? '…' : automCount}</div>
+            <div className="flex items-center gap-1 text-caption text-neutral"><Repeat className="h-3 w-3" />自动化</div>
+            <div className="text-xl font-semibold text-foreground">{slow ? '…' : automCount}</div>
             <div className="text-[10.5px] text-neutral">习惯自动化 · 无独立页可跳</div>
           </div>
           <button type="button" onClick={() => go(routes.view.allSessions())}
                   className="rounded-[10px] border border-border p-3 text-left hover:bg-muted">
-            <div className="flex items-center gap-1 text-[11px] text-neutral"><MessageSquare className="h-3 w-3" />会话</div>
-            <div className="text-[19px] font-semibold text-neutral">—</div>
+            <div className="flex items-center gap-1 text-caption text-neutral"><MessageSquare className="h-3 w-3" />会话</div>
+            <div className="text-xl font-semibold text-neutral">—</div>
             <div className="text-[10.5px] text-neutral">无计数工具 · 点进列表自数</div>
           </button>
         </div>
@@ -296,7 +296,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
           <div className="mb-1 text-[11.5px] text-neutral">工具入口（本页只露 6 个；全量工具经 MCP 按需加载）</div>
           <div className="flex flex-wrap gap-[6px]">
             {['行动', '记忆', '循环', '技能', '飞书', '浏览器'].map((tag) => (
-              <span key={tag} className="rounded-full border border-border px-2 py-[1px] text-[11px] text-neutral">{tag}</span>
+              <span key={tag} className="rounded-full border border-border px-2 py-[1px] text-caption text-neutral">{tag}</span>
             ))}
           </div>
         </div>

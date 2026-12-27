@@ -117,7 +117,7 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
   ]
 
   if (!workspaceId) {
-    return <div className="p-6 text-[13px] text-neutral">未连接 ZenSkill 工作区。</div>
+    return <div className="p-6 text-sm text-neutral">未连接 ZenSkill 工作区。</div>
   }
 
   return (
@@ -132,7 +132,7 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
         <div className="mb-3 flex items-center gap-2">
           <Workflow className="h-4 w-4 text-accent" />
           <h2 className="text-[13.5px] font-semibold text-foreground">本轮六步</h2>
-          <span className="text-[11px] text-neutral">捕获 → 澄清 → 执行 → 回顾 → 沉淀 → 进化</span>
+          <span className="text-caption text-neutral">捕获 → 澄清 → 执行 → 回顾 → 沉淀 → 进化</span>
         </div>
         {daily.loading && <p className="text-[12.5px] text-neutral">载入中…</p>}
         {daily.error && (
@@ -153,7 +153,7 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
                         {STATE_TEXT[s.state]}
                       </span>
                     </div>
-                    <div className="text-[11px] text-neutral">{s.readout}</div>
+                    <div className="text-caption text-neutral">{s.readout}</div>
                   </div>
                 </div>
               ))}
@@ -180,8 +180,8 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
               { k: '记忆沉淀', v: String(memoryCount), note: '累计（今日新增未接）' },
             ].map(({ k, v, note }) => (
               <div key={k} className="rounded-[10px] border border-border p-3">
-                <div className="text-[11px] text-neutral">{k}</div>
-                <div className="text-[19px] font-semibold text-foreground">{v}</div>
+                <div className="text-caption text-neutral">{k}</div>
+                <div className="text-xl font-semibold text-foreground">{v}</div>
                 <div className="text-[10.5px] text-neutral">{note}</div>
               </div>
             ))}
@@ -201,8 +201,8 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
               { k: '成就', v: `${unlocked}/${totalBadges}`, note: 'achievement_list' },
             ].map(({ k, v, note }) => (
               <div key={k} className="rounded-[10px] border border-border p-3">
-                <div className="text-[11px] text-neutral">{k}</div>
-                <div className="text-[19px] font-semibold text-foreground">{v}</div>
+                <div className="text-caption text-neutral">{k}</div>
+                <div className="text-xl font-semibold text-foreground">{v}</div>
                 <div className="text-[10.5px] text-neutral">{note}</div>
               </div>
             ))}
@@ -215,24 +215,24 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
         <div className="mb-3 flex items-center gap-2">
           <ArrowRight className="h-4 w-4 text-accent" />
           <h2 className="text-[13.5px] font-semibold text-foreground">双向循环</h2>
-          <span className="text-[11px] text-neutral">投入 → 能力 → 回馈</span>
+          <span className="text-caption text-neutral">投入 → 能力 → 回馈</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-[150px] flex-1 rounded-[10px] border border-border p-3">
-            <div className="text-[11px] text-neutral">投入</div>
-            <div className="text-[19px] font-semibold text-foreground">{completed}</div>
+            <div className="text-caption text-neutral">投入</div>
+            <div className="text-xl font-semibold text-foreground">{completed}</div>
             <div className="text-[10.5px] text-neutral">今日完成的任务与复盘</div>
           </div>
           <ChevronRight className="hidden h-4 w-4 text-neutral md:block" />
           <div className="min-w-[150px] flex-1 rounded-[10px] border border-border p-3">
-            <div className="text-[11px] text-neutral">能力</div>
-            <div className="text-[19px] font-semibold text-foreground">{abilityAvg}</div>
+            <div className="text-caption text-neutral">能力</div>
+            <div className="text-xl font-semibold text-foreground">{abilityAvg}</div>
             <div className="text-[10.5px] text-neutral">五维均分 · 境界 {levelLabel}</div>
           </div>
           <ChevronRight className="hidden h-4 w-4 text-neutral md:block" />
           <div className="min-w-[150px] flex-1 rounded-[10px] border border-border p-3">
-            <div className="text-[11px] text-neutral">回馈</div>
-            <div className="text-[19px] font-semibold text-foreground">{sm?.today_insights ?? 0}</div>
+            <div className="text-caption text-neutral">回馈</div>
+            <div className="text-xl font-semibold text-foreground">{sm?.today_insights ?? 0}</div>
             <div className="text-[10.5px] text-neutral">今日洞察 · 用来给更好的建议</div>
           </div>
         </div>
@@ -243,9 +243,9 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
         <div className="mb-2 flex items-center gap-2">
           <Boxes className="h-4 w-4 text-accent" />
           <h2 className="text-[13.5px] font-semibold text-foreground">集群一行</h2>
-          <span className="text-[11px] text-neutral">会话 {cSessions} · 技能 {cSkills} · Agent {cAgents}（用 {cAgentsUsed}）· 今日调用 {cCallsToday}</span>
+          <span className="text-caption text-neutral">会话 {cSessions} · 技能 {cSkills} · Agent {cAgents}（用 {cAgentsUsed}）· 今日调用 {cCallsToday}</span>
         </div>
-        <p className="text-[12px] text-neutral">
+        <p className="text-xs text-neutral">
           集群读数来自实际存储：会话索引 {cSessions} 条、已装技能 {cSkills} 个、团队 Agent {cAgents} 个（用过 {cAgentsUsed} 个）、今日调用 {cCallsToday} 次。
         </p>
         {nodes === 0 ? (
@@ -257,11 +257,11 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
         )}
         <div className="mt-2 flex gap-2">
           <button type="button" onClick={() => navigate('zenskill/skill-graph' as Route)}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-accent hover:bg-accent/10">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-accent hover:bg-accent/10">
             看流转（技能图谱）
           </button>
           <button type="button" onClick={() => navigate('zenskill/zenloop' as Route)}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-neutral hover:bg-muted">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-neutral hover:bg-muted">
             看回路运行
           </button>
         </div>

@@ -132,7 +132,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
   }, [])
 
   if (!workspaceId) {
-    return <div className="p-6 text-[13px] text-neutral">未连接 ZenSkill 工作区。</div>
+    return <div className="p-6 text-sm text-neutral">未连接 ZenSkill 工作区。</div>
   }
 
   return (
@@ -142,7 +142,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
         subtitle={
           <>
             集群是技能与智能体之间的流转网络。图谱读数是真值；Agent 定义存在
-            <code className="mx-1 rounded bg-muted px-1 text-[11px]">{tl?.dir ?? '~/.zenskill/team/agents'}</code>
+            <code className="mx-1 rounded bg-muted px-1 text-caption">{tl?.dir ?? '~/.zenskill/team/agents'}</code>
             下，一条一文件。
           </>
         }
@@ -157,7 +157,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
           </div>
           {nodes === 0 && (
             <button type="button" disabled={busy} onClick={() => void bootstrap()}
-                    className="rounded-md border border-border px-2.5 py-1 text-[12px] text-accent hover:bg-accent/10 disabled:opacity-50">
+                    className="rounded-md border border-border px-2.5 py-1 text-xs text-accent hover:bg-accent/10 disabled:opacity-50">
               {busy ? '注册中…' : '注册图谱'}
             </button>
           )}
@@ -170,8 +170,8 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
             { k: '冲突', v: String(conflicts), note: '跨技能洞察中的冲突项' },
           ].map(({ k, v, note }) => (
             <div key={k} className="rounded-[10px] border border-border p-3">
-              <div className="text-[11px] text-neutral">{k}</div>
-              <div className="text-[19px] font-semibold text-foreground">{v}</div>
+              <div className="text-caption text-neutral">{k}</div>
+              <div className="text-xl font-semibold text-foreground">{v}</div>
               <div className="text-[10.5px] text-neutral">{note}</div>
             </div>
           ))}
@@ -189,10 +189,10 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-accent" />
             <h2 className="text-[13.5px] font-semibold text-foreground">Agent 列表</h2>
-            <span className="text-[11px] text-neutral">{agents.length} 条 · 用过 {usedAgents} 条 / 共 {totalUses} 次</span>
+            <span className="text-caption text-neutral">{agents.length} 条 · 用过 {usedAgents} 条 / 共 {totalUses} 次</span>
           </div>
           <button type="button" onClick={() => { setEditing(null); setForm({ ...EMPTY_FORM }) }}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-accent hover:bg-accent/10">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-accent hover:bg-accent/10">
             新建 Agent
           </button>
         </div>
@@ -249,7 +249,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
         <div className="mb-2 flex items-center gap-2">
           <FileCode2 className="h-4 w-4 text-accent" />
           <h2 className="text-[13.5px] font-semibold text-foreground">定义编辑</h2>
-          <span className="text-[11px] text-neutral">{editing ? `编辑 ${editing}` : '新建'}</span>
+          <span className="text-caption text-neutral">{editing ? `编辑 ${editing}` : '新建'}</span>
         </div>
         <div className="grid gap-2 md:grid-cols-2">
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -273,12 +273,12 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
         )}
         <div className="mt-2 flex items-center gap-2">
           <button type="button" disabled={saving} onClick={() => void save()}
-                  className="rounded-md bg-accent px-3 py-1.5 text-[12px] text-white disabled:opacity-50">
+                  className="rounded-md bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-50">
             {saving ? '保存中…' : editing ? '保存修改' : '保存定义'}
           </button>
           {(form.name || form.prompt || editing) && (
             <button type="button" onClick={() => { setEditing(null); setForm({ ...EMPTY_FORM }); setErr(null) }}
-                    className="rounded-md border border-border px-2.5 py-1.5 text-[12px] text-neutral">
+                    className="rounded-md border border-border px-2.5 py-1.5 text-xs text-neutral">
               清空
             </button>
           )}
@@ -291,15 +291,15 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
         <div className="mb-2 flex items-center gap-2">
           <Send className="h-4 w-4 text-accent" />
           <h2 className="text-[13.5px] font-semibold text-foreground">保存 · 对话</h2>
-          <span className="text-[11px] text-neutral">行内「纸飞机」= 用定义开新会话（system 级）</span>
+          <span className="text-caption text-neutral">行内「纸飞机」= 用定义开新会话（system 级）</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => navigate(routes.view.allSessions())}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-accent hover:bg-accent/10">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-accent hover:bg-accent/10">
             去会话列表
           </button>
           <button type="button" onClick={() => navigate(routes.view.zenskillOverview())}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-neutral hover:bg-muted">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-neutral hover:bg-muted">
             回概览
           </button>
         </div>
@@ -317,19 +317,19 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => navigate(routes.view.projects())}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-accent hover:bg-accent/10">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-accent hover:bg-accent/10">
             在项目里用
           </button>
           <button type="button" onClick={() => navigate('zenskill/gtd' as Route)}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-accent hover:bg-accent/10">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-accent hover:bg-accent/10">
             接进流程（行动）
           </button>
           <button type="button" onClick={() => navigate('zenskill/skill-graph' as Route)}
-                  className="rounded-md border border-border px-2.5 py-1 text-[12px] text-neutral hover:bg-muted">
+                  className="rounded-md border border-border px-2.5 py-1 text-xs text-neutral hover:bg-muted">
             看图谱
           </button>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border px-2.5 py-1.5 text-[11px]">
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border px-2.5 py-1.5 text-caption">
           <span className="text-neutral">最近调用</span>
           {recent ? (
             <>
@@ -341,7 +341,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
           )}
         </div>
         <p className="mt-2 text-[10.5px] text-neutral">
-          计量落 <code className="rounded bg-muted px-1 text-[10px]">{tl?.usagePath ?? '~/.zenskill/team/usage.jsonl'}</code>
+          计量落 <code className="rounded bg-muted px-1 text-badge">{tl?.usagePath ?? '~/.zenskill/team/usage.jsonl'}</code>
           （追加式，一次会话一条；建会话即计数，与是否发消息无关）。
         </p>
       </section>

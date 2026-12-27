@@ -206,7 +206,7 @@ export function MemoryBrowser({ workspaceId }: ZenSkillPageProps) {
         subtitle={t('zenskill.memory.subtitle', '三层记忆的写入、检索与整固')}
         actions={
           <>
-            <span className="text-[11px] text-muted-foreground tabular-nums">{totalCount}</span>
+            <span className="text-caption text-muted-foreground tabular-nums">{totalCount}</span>
             {loading && (
               <div className="h-1.5 w-16 rounded bg-muted/60 overflow-hidden">
                 <div className="h-full w-1/2 bg-accent/50 animate-pulse" />

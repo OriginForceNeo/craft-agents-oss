@@ -298,7 +298,7 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
                   key={c.k}
                   title={c.hint}
                   className={
-                    'inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[11px] ' +
+                    'inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-caption ' +
                     (c.accent ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground')
                   }
                 >
@@ -310,7 +310,7 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
                 type="button"
                 onClick={() => setMatrixOpen(true)}
                 title="点开看 14 项能力矩阵（只读）"
-                className="inline-flex items-center rounded-full bg-accent/10 px-2 py-[2px] text-[11px] text-accent hover:bg-accent/15"
+                className="inline-flex items-center rounded-full bg-accent/10 px-2 py-[2px] text-caption text-accent hover:bg-accent/15"
               >
                 能力矩阵 {ZS_CAPABILITY_SUMMARY.total} 项：现有 {ZS_CAPABILITY_SUMMARY.existing} · 规划 {ZS_CAPABILITY_SUMMARY.planned} · 待开发 {ZS_CAPABILITY_SUMMARY.todo}
               </button>
@@ -319,7 +319,7 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
               </span>
             </div>
             <div className="mb-1 flex items-center justify-between">
-              <div className="text-[11px] font-medium text-foreground">下一步 · {top3.length} 件</div>
+              <div className="text-caption font-medium text-foreground">下一步 · {top3.length} 件</div>
               <button
                 type="button"
                 onClick={() => navigate('zenskill/gtd?tab=actions' as Route)}
@@ -338,12 +338,12 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
                     </span>
                     <span className="min-w-0 flex-1 truncate text-foreground">{a.title}</span>
                     {a.project_id ? (
-                      <span className="shrink-0 rounded bg-muted/70 px-1 text-[10px] text-muted-foreground" title={`项目 ${a.project_id}`}>
+                      <span className="shrink-0 rounded bg-muted/70 px-1 text-badge text-muted-foreground" title={`项目 ${a.project_id}`}>
                         {String(a.project_id).slice(0, 8)}
                       </span>
                     ) : null}
                     {a.source_session_id ? (
-                      <span className="shrink-0 rounded bg-accent/10 px-1 text-[10px] text-accent" title={`来自会话 ${a.source_session_id}`}>
+                      <span className="shrink-0 rounded bg-accent/10 px-1 text-badge text-accent" title={`来自会话 ${a.source_session_id}`}>
                         会话
                       </span>
                     ) : null}
@@ -563,8 +563,8 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
       <Dialog open={matrixOpen} onOpenChange={setMatrixOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="text-[13px]">能力矩阵 · {ZS_CAPABILITY_SUMMARY.total} 项</DialogTitle>
-            <DialogDescription className="text-[11px]">
+            <DialogTitle className="text-sm">能力矩阵 · {ZS_CAPABILITY_SUMMARY.total} 项</DialogTitle>
+            <DialogDescription className="text-caption">
               现有 {ZS_CAPABILITY_SUMMARY.existing} · 规划 {ZS_CAPABILITY_SUMMARY.planned} · 待开发 {ZS_CAPABILITY_SUMMARY.todo}；只读，真相源 {ZS_CAPABILITY_SOURCE}（改状态去改 yaml 后重跑生成器）。
             </DialogDescription>
           </DialogHeader>
@@ -587,7 +587,7 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
             <button
               type="button"
               onClick={() => setMatrixOpen(false)}
-              className="rounded-md bg-accent px-2.5 py-1 text-[11px] text-background hover:bg-accent/90"
+              className="rounded-md bg-accent px-2.5 py-1 text-caption text-background hover:bg-accent/90"
             >
               知道了
             </button>
