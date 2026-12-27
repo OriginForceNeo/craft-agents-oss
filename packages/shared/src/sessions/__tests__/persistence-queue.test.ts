@@ -95,4 +95,31 @@ describe('session persistence header conflict helpers', () => {
     expect(merged.name).toBe('External Name')
     expect(merged.labels).toEqual(['external'])
   })
+
+  it('preserves projectId / workingDirectory / archive / kanbanColumn from disk', () => {
+    const local = makeHeader({
+      name: 'A',
+      projectId: 'proj_local',
+      workingDirectory: '/local',
+      isArchived: false,
+      archivedAt: undefined,
+      kanbanColumn: 'todo',
+    })
+    const disk = makeHeader({
+      name: 'A',
+      projectId: 'proj_disk',
+      workingDirectory: '/disk',
+      isArchived: true,
+      archivedAt: 1234,
+      kanbanColumn: 'doing',
+    })
+
+    expect(getHeaderMetadataSignature(local)).not.toBe(getHeaderMetadataSignature(disk))
+    const merged = mergeHeaderWithExternalMetadata(local, disk)
+    expect(merged.projectId).toBe('proj_disk')
+    expect(merged.workingDirectory).toBe('/disk')
+    expect(merged.isArchived).toBe(true)
+    expect(merged.archivedAt).toBe(1234)
+    expect(merged.kanbanColumn).toBe('doing')
+  })
 })

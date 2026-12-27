@@ -19,6 +19,11 @@ interface HeaderMetadataSignature {
   permissionMode?: string
   hasUnread?: boolean
   lastReadMessageId?: string
+  projectId?: string
+  workingDirectory?: string
+  isArchived?: boolean
+  archivedAt?: number
+  kanbanColumn?: string
 }
 
 function getHeaderMetadataSignature(header: SessionHeader): string {
@@ -30,6 +35,11 @@ function getHeaderMetadataSignature(header: SessionHeader): string {
     permissionMode: header.permissionMode,
     hasUnread: header.hasUnread,
     lastReadMessageId: header.lastReadMessageId,
+    projectId: header.projectId,
+    workingDirectory: header.workingDirectory,
+    isArchived: header.isArchived,
+    archivedAt: header.archivedAt,
+    kanbanColumn: header.kanbanColumn,
   }
   return JSON.stringify(signature)
 }
@@ -44,6 +54,11 @@ function mergeHeaderWithExternalMetadata(localHeader: SessionHeader, diskHeader:
     permissionMode: diskHeader.permissionMode,
     hasUnread: diskHeader.hasUnread,
     lastReadMessageId: diskHeader.lastReadMessageId,
+    projectId: diskHeader.projectId,
+    workingDirectory: diskHeader.workingDirectory,
+    isArchived: diskHeader.isArchived,
+    archivedAt: diskHeader.archivedAt,
+    kanbanColumn: diskHeader.kanbanColumn,
   }
 }
 

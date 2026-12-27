@@ -1470,15 +1470,42 @@ export class SessionManager implements ISessionManager {
       changed = true
     }
 
-    // Project binding (no dedicated event today — handled via metaChanged broadcast)
+    // Project binding (emit dedicated event so sidebar project tree updates live)
     if (managed.projectId !== header.projectId) {
       managed.projectId = header.projectId
+      this.sendEvent({
+        type: 'project_id_changed',
+        sessionId,
+        projectId: header.projectId ?? null,
+      }, managed.workspace.id)
       changed = true
     }
 
     // Kanban column (mutable via drag; reconcile external/multi-window changes)
     if (managed.kanbanColumn !== header.kanbanColumn) {
       managed.kanbanColumn = header.kanbanColumn
+      changed = true
+    }
+
+    // Working directory (changed by engine/external process)
+    if (managed.workingDirectory !== header.workingDirectory) {
+      managed.workingDirectory = header.workingDirectory
+      this.sendEvent({
+        type: 'working_directory_changed',
+        sessionId,
+        workingDirectory: header.workingDirectory ?? '',
+      }, managed.workspace.id)
+      changed = true
+    }
+
+    // Archive state (changed by engine/external process)
+    if ((managed.isArchived ?? false) !== (header.isArchived ?? false)) {
+      managed.isArchived = header.isArchived ?? false
+      managed.archivedAt = header.archivedAt
+      this.sendEvent(
+        { type: managed.isArchived ? 'session_archived' : 'session_unarchived', sessionId },
+        managed.workspace.id
+      )
       changed = true
     }
 
