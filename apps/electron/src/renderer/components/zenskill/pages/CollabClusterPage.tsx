@@ -137,7 +137,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-4 p-4">
+    <div className="flex h-full flex-col">
       <PageHeader
         title="协同 · 集群"
         subtitle={
@@ -153,7 +153,9 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
         { key: 'cluster', label: '集群', active: true },
       ]} />}
       />
-      
+
+      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex w-full flex-col gap-4">
 
       {/* C1 KPI ×4 */}
       <section className="rounded-[14px] border border-border bg-card p-4">
@@ -352,6 +354,8 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
           （追加式，一次会话一条；建会话即计数，与是否发消息无关）。
         </p>
       </section>
+      </div>
+      </div>
     </div>
   )
 }

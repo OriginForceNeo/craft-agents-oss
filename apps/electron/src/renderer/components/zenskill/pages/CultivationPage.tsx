@@ -448,7 +448,7 @@ export function CultivationPage({
       <div className="flex flex-col h-full min-w-0 overflow-x-hidden">
         {header}
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          <div className="mx-auto w-full max-w-[840px] space-y-5">
+          <div className="w-full space-y-5">
             <NoDataSourceBlock />
           </div>
         </div>
@@ -463,7 +463,7 @@ export function CultivationPage({
 
       {/* Content —— 稿 `6:432`：单列、内容区 840 居中 */}
       <div className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="mx-auto w-full max-w-[840px] space-y-5">
+        <div className="w-full space-y-5">
           {pageLoading && <LoadingBlock label={t('zenskill.state.loading', '读取中')} />}
 
           {/* Hero（稿 6:373） */}

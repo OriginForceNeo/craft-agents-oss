@@ -168,7 +168,7 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
       ]} />}
       />
       
-      <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <div className="flex w-full flex-1 flex-col gap-4 overflow-y-auto p-4">
       {/* C1 里程碑时间轴 */}
       <section className="rounded-[14px] border border-border bg-card p-4">
         <header className="mb-3 flex items-center justify-between">

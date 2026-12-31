@@ -483,7 +483,7 @@ export function SkillMarketPage({ workspaceId }: { workspaceId?: string; initial
         <div className={`${ZS.errorBanner} mx-5 mt-3`}>No active workspace</div>
       ) : (
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          <div className="space-y-4 max-w-3xl">
+          <div className="space-y-4 w-full">
             {/* 区1 源管理 */}
             <SourcesSection workspaceId={workspaceId} />
 

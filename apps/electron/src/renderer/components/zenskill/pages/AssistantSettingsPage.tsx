@@ -165,7 +165,7 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
       
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-4 p-4">
+        <div className="flex w-full flex-col gap-4 p-4">
 
       {/* C1 身份卡 */}
       <section className="rounded-[14px] border border-border bg-card p-4"
