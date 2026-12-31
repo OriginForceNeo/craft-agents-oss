@@ -16,9 +16,9 @@ export interface DomainTabItem {
   onClick?: () => void
 }
 
-export function DomainTabs({ tabs }: { tabs: DomainTabItem[] }) {
+export function DomainTabs({ tabs, inline }: { tabs: DomainTabItem[]; inline?: boolean }) {
   return (
-    <nav className="zsp-tabs" role="tablist" aria-label="子页面切换">
+    <nav className={inline ? 'zsp-tabs zsp-tabs--inline' : 'zsp-tabs'} role="tablist" aria-label="子页面切换">
       {tabs.map((tab) => (
         <button
           key={tab.key}

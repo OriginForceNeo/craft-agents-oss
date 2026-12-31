@@ -23,13 +23,15 @@ export interface PageHeaderProps {
   subtitle?: React.ReactNode
   /** 左侧图标 */
   icon?: LucideIcon
+  /** 标题右侧页内页签（D4.2 DomainTabs） */
+  tabs?: React.ReactNode
   /** 右侧动作槽 */
   actions?: React.ReactNode
   /** 追加到根节点的类 */
   className?: string
 }
 
-export function PageHeader({ title, subtitle, icon: Icon, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, icon: Icon, tabs, actions, className }: PageHeaderProps) {
   return (
     <div className={'shrink-0 ' + (className ?? '')}>
       <div
@@ -38,11 +40,16 @@ export function PageHeader({ title, subtitle, icon: Icon, actions, className }: 
       >
         {Icon ? <Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" /> : null}
         <h1
-          className="min-w-0 flex-1 truncate text-sm font-semibold leading-[1.35]"
+          className={'min-w-0 truncate text-sm font-semibold leading-[1.35] ' + (tabs ? 'shrink-0' : 'flex-1')}
           title={typeof title === 'string' ? title : undefined}
         >
           {title}
         </h1>
+        {tabs ? (
+          <div className="ml-1 flex min-w-0 flex-1 self-stretch border-l border-border/30 pl-3">
+            {tabs}
+          </div>
+        ) : null}
         {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
       </div>
       {subtitle ? (

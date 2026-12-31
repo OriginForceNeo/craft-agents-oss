@@ -147,12 +147,13 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
             下，一条一文件。
           </>
         }
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'overview', label: '总览', route: 'zenskill/collab-overview' },
         { key: 'loop', label: '回路', route: 'zenskill/zenloop' },
         { key: 'cluster', label: '集群', active: true },
-      ]} />
+      ]} />}
+      />
+      
 
       {/* C1 KPI ×4 */}
       <section className="rounded-[14px] border border-border bg-card p-4">

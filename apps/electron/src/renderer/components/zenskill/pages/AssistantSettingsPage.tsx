@@ -155,11 +155,12 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
             {showSnapshot ? '收起设定快照' : '查看设定快照'}
           </button>
         }
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'settings', label: '设定', active: true },
         { key: 'memory', label: '记忆', route: 'zenskill/memory' },
-      ]} />
+      ]} />}
+      />
+      
 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-4 p-4">

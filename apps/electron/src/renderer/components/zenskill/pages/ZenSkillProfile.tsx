@@ -480,8 +480,7 @@ export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProp
             />
           </>
         }
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'status', label: '状态', active: activeProfileTab === 'status', onClick: () => {
           setActiveProfileTab('status')
           document.getElementById('zs-profile-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -489,7 +488,9 @@ export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProp
         { key: 'goals', label: '目标', active: activeProfileTab === 'goals', onClick: () => focusProfileSection('goals') },
         { key: 'plans', label: '计划', route: 'zenskill/profile-plans' },
         { key: 'habits', label: '习惯', active: activeProfileTab === 'habits', onClick: () => focusProfileSection('habits') },
-      ]} />
+      ]} />}
+      />
+      
 
       {hasError && (
         <div className={`${ZS.errorBanner} mx-5 mt-3`}>{firstError}</div>

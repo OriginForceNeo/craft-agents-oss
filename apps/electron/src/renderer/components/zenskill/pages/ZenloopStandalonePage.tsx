@@ -163,12 +163,13 @@ export function ZenloopStandalonePage({ workspaceId }: ZenloopStandalonePageProp
         icon={RefreshCw}
         title={t('zenskill.zenloop.title', 'ZenLoop')}
         subtitle={t('zenskill.zenloop.subtitle', '自动化反思循环')}
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'overview', label: '总览', route: 'zenskill/collab-overview' },
         { key: 'loop', label: '回路', active: true },
         { key: 'cluster', label: '集群', route: 'zenskill/collab-cluster' },
-      ]} />
+      ]} />}
+      />
+      
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-6 py-5">

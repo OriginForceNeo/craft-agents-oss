@@ -221,11 +221,12 @@ export function MemoryBrowser({ workspaceId }: ZenSkillPageProps) {
             />
           </>
         }
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'settings', label: '设定', route: 'zenskill/assistant' },
         { key: 'memory', label: '记忆', active: true },
-      ]} />
+      ]} />}
+      />
+      
 
       {error && (
         <div className="mx-5 mt-3 text-xs text-destructive bg-destructive/5 rounded p-2">

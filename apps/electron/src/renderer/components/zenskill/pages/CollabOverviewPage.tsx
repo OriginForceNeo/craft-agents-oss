@@ -126,12 +126,13 @@ export const CollabOverviewPage: React.FC<Props> = ({ workspaceId }) => {
       <PageHeader
         title="协同 · 总览"
         subtitle="人和助手各自长到哪了，这一轮走到了第几步。读数是今日的实况，不是估算。"
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'overview', label: '总览', active: true },
         { key: 'loop', label: '回路', route: 'zenskill/zenloop' },
         { key: 'cluster', label: '集群', route: 'zenskill/collab-cluster' },
-      ]} />
+      ]} />}
+      />
+      
 
       {/* C1 本轮六步 */}
       <section className="rounded-[14px] border border-border bg-card p-4">

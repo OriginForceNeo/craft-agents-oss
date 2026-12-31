@@ -472,12 +472,13 @@ export function SkillMarketPage({ workspaceId }: { workspaceId?: string; initial
         icon={Store}
         title={t('zenskill.market.title')}
         subtitle={t('zenskill.market.subtitle')}
-      />
-      <DomainTabs tabs={[
+        tabs={<DomainTabs inline tabs={[
         { key: 'graph', label: '图谱', route: 'zenskill/skill-graph' },
         { key: 'market', label: '市场', active: true },
         { key: 'library', label: '技能库', route: 'skills' },
-      ]} />
+      ]} />}
+      />
+      
 
       {!workspaceId ? (
         <div className={`${ZS.errorBanner} mx-5 mt-3`}>No active workspace</div>
