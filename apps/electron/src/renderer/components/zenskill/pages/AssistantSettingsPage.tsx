@@ -147,8 +147,8 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
     <div className="flex flex-col h-full">
       {/* 页头（B0）：走基元；原 19px 手写 h1 收口，动作移进 actions 槽 */}
       <PageHeader
-        title={t('zenskill.assistant.title')}
-        subtitle="智能体的身份、边界与能力范围。这一页决定它怎么和你说话。"
+        title="设定"
+        subtitle="小翼的身份、边界与能力范围。这一页决定它怎么和你说话。"
         actions={
           <button type="button" onClick={() => setShowSnapshot((v) => !v)}
                   className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground hover:bg-muted">
@@ -156,9 +156,11 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
           </button>
         }
         tabs={<DomainTabs inline tabs={[
-        { key: 'settings', label: '设定', active: true },
-        { key: 'memory', label: '记忆', route: 'zenskill/memory' },
-      ]} />}
+          { key: 'settings', label: '设定', active: true, route: 'zenskill/assistant' },
+          { key: 'memory', label: '记忆', route: 'zenskill/memory' },
+          { key: 'automation', label: '自动化', route: 'zenskill/assistant-automation' },
+          { key: 'growth', label: '成长', route: 'zenskill/assistant-growth' },
+        ]} />}
       />
       
 
@@ -269,11 +271,12 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
             <div className="flex items-center gap-1 text-caption text-neutral"><Store className="h-3 w-3" />技能</div>
             <div className="text-xl font-semibold text-foreground">{slow ? '…' : skillCount}</div>
           </button>
-          <div className="rounded-[10px] border border-dashed border-border p-3">
+          <button type="button" onClick={() => go('zenskill/assistant-automation' as Route)}
+                  className="rounded-[10px] border border-border p-3 text-left hover:bg-muted">
             <div className="flex items-center gap-1 text-caption text-neutral"><Repeat className="h-3 w-3" />自动化</div>
             <div className="text-xl font-semibold text-foreground">{slow ? '…' : automCount}</div>
-            <div className="text-[10.5px] text-neutral">习惯自动化 · 无独立页可跳</div>
-          </div>
+            <div className="text-[10.5px] text-neutral">习惯自动化投影</div>
+          </button>
           <button type="button" onClick={() => go(routes.view.allSessions())}
                   className="rounded-[10px] border border-border p-3 text-left hover:bg-muted">
             <div className="flex items-center gap-1 text-caption text-neutral"><MessageSquare className="h-3 w-3" />会话</div>

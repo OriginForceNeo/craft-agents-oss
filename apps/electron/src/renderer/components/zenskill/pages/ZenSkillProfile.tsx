@@ -283,7 +283,13 @@ export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProp
     } catch { /* ignore */ }
     return { trend: true, energy: true }
   })
-  const [activeProfileTab, setActiveProfileTab] = useState<'status' | 'goals' | 'habits'>('status')
+  const activeProfileTab: 'status' | 'goals' | 'habits' =
+    initialTab === 'goals' || initialTab === 'habits' ? initialTab : 'status'
+  const profileHeader = activeProfileTab === 'goals'
+    ? { title: '目标', subtitle: '你正在推进的目标与关键结果。勾选任务会实时回写 KR 进度。' }
+    : activeProfileTab === 'habits'
+      ? { title: '习惯', subtitle: '习惯打卡与能量记录。点方框即打卡。' }
+      : { title: '状态', subtitle: '你的数字名片。助手看到的是这一页的信息。' }
   const setSectionCollapsed = (key: string, value: boolean) => {
     setCollapsed((cur) => {
       const next = { ...cur, [key]: value }
@@ -298,17 +304,16 @@ export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProp
       return next
     })
   }
-  const focusProfileSection = useCallback((key: 'goals' | 'habits') => {
-    setActiveProfileTab(key)
-    setSectionCollapsed(key, false)
-    window.setTimeout(() => {
-      document.getElementById(`zs-profile-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 60)
-  }, [])
   useEffect(() => {
-    if (initialTab === 'goals' || initialTab === 'habits') focusProfileSection(initialTab)
-    else if (initialTab === 'status' || !initialTab) setActiveProfileTab('status')
-  }, [initialTab, focusProfileSection])
+    if (activeProfileTab === 'goals' || activeProfileTab === 'habits') {
+      setSectionCollapsed(activeProfileTab, false)
+      const timer = window.setTimeout(() => {
+        document.getElementById(`zs-profile-${activeProfileTab}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 60)
+      return () => window.clearTimeout(timer)
+    }
+    document.getElementById('zs-profile-top')?.scrollTo({ top: 0 })
+  }, [activeProfileTab])
   const SectionCollapse = ({ id }: { id: string }) => (
     <button
       className="ml-auto p-0.5 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/50 transition-colors"
@@ -463,8 +468,8 @@ export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProp
       {/* Page header（B0：走基元） */}
       <PageHeader
         icon={User}
-        title={t('zenskill.profile.title', 'Profile')}
-        subtitle={t('zenskill.profile.subtitle', 'Your growth journey')}
+        title={profileHeader.title}
+        subtitle={profileHeader.subtitle}
         actions={
           <>
             {isLoading && (
@@ -481,14 +486,11 @@ export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProp
           </>
         }
         tabs={<DomainTabs inline tabs={[
-        { key: 'status', label: '状态', active: activeProfileTab === 'status', onClick: () => {
-          setActiveProfileTab('status')
-          document.getElementById('zs-profile-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        } },
-        { key: 'goals', label: '目标', active: activeProfileTab === 'goals', onClick: () => focusProfileSection('goals') },
-        { key: 'plans', label: '计划', route: 'zenskill/profile-plans' },
-        { key: 'habits', label: '习惯', active: activeProfileTab === 'habits', onClick: () => focusProfileSection('habits') },
-      ]} />}
+          { key: 'status', label: '状态', active: activeProfileTab === 'status', route: 'zenskill/profile' },
+          { key: 'goals', label: '目标', active: activeProfileTab === 'goals', route: 'zenskill/profile/goals' },
+          { key: 'plans', label: '计划', route: 'zenskill/profile-plans' },
+          { key: 'habits', label: '习惯', active: activeProfileTab === 'habits', route: 'zenskill/profile/habits' },
+        ]} />}
       />
       
 

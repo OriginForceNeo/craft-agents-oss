@@ -119,6 +119,8 @@ export interface ShellNavPolicyEnv {
   pinnedSessionIds?: string[]
   onTogglePin?: (kind: 'session' | 'project', id: string) => void
   onOpenProject?: (projectId: string) => void
+  /** 当前 ZenSkill 页面的 slug（域内子页路由用它给侧栏父项高亮） */
+  activeZenSkillSlug?: string | null
 }
 
 const PROJECT_ITEM_PREFIX = 'nav:projects:'
@@ -445,11 +447,14 @@ export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv
   }
 
   // 技能按 v4.2 侧栏为叶子项（子页走页内 tab，后续 S2 归位）
+  const activeSlug = env.activeZenSkillSlug ?? undefined
+  const skillActive = !!activeSlug && ['skill-graph', 'skill-market'].includes(activeSlug)
   const cleanSkills: LinkItem | undefined = skills && {
     ...skills,
     items: undefined,
     expandable: false,
-    // D4.2：侧栏「技能」进入技能域页面（图谱），市场与技能库走页内页签
+    ...(activeSlug ? { variant: skillActive ? 'default' as const : 'ghost' as const } : {}),
+    // D4.2：侧栏「技能」进入技能域页面（图谱），市场走页内页签
     onClick: () => navigate('zenskill/skill-graph' as Route),
   }
 

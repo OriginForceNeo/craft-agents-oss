@@ -139,7 +139,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
   return (
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-4 p-4">
       <PageHeader
-        title={t('zenskill.collabCluster.title')}
+        title="协同 · 集群"
         subtitle={
           <>
             集群是技能与智能体之间的流转网络。图谱读数是真值；Agent 定义存在

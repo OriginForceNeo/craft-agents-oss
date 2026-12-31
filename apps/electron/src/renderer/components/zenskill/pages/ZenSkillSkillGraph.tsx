@@ -665,8 +665,8 @@ export function ZenSkillSkillGraph({ workspaceId }: ZenSkillPageProps) {
       {/* Page header（B0：走基元；搜索框/归档开关/桥接放进 actions 槽） */}
       <PageHeader
         icon={Network}
-        title={t('zenskill.skillGraph.title', 'Skill Graph')}
-        subtitle={t('zenskill.skillGraph.subtitle', 'Skill relationships & stats')}
+        title="技能图谱"
+        subtitle="技能关系与统计。点节点看详情（可交互）。"
         actions={
           <div className="flex items-center gap-2 min-w-[160px] max-w-[320px] justify-end">
             {/* 搜索 */}
@@ -735,7 +735,6 @@ export function ZenSkillSkillGraph({ workspaceId }: ZenSkillPageProps) {
         tabs={<DomainTabs inline tabs={[
         { key: 'graph', label: '图谱', active: true },
         { key: 'market', label: '市场', route: 'zenskill/skill-market' },
-        { key: 'library', label: '技能库', route: 'skills' },
       ]} />}
       />
       

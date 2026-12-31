@@ -161,8 +161,8 @@ export function ZenloopStandalonePage({ workspaceId }: ZenloopStandalonePageProp
       {/* Page header（B0：走基元） */}
       <PageHeader
         icon={RefreshCw}
-        title={t('zenskill.zenloop.title', 'ZenLoop')}
-        subtitle={t('zenskill.zenloop.subtitle', '自动化反思循环')}
+        title="ZenLoop"
+        subtitle="六步回路。三问答完可沉淀，进化会真实结算双方成长。"
         tabs={<DomainTabs inline tabs={[
         { key: 'overview', label: '总览', route: 'zenskill/collab-overview' },
         { key: 'loop', label: '回路', active: true },

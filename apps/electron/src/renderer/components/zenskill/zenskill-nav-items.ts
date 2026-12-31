@@ -29,6 +29,14 @@ interface NavigationSnapshot {
   details?: { type?: string; pageSlug?: string } | null
 }
 
+/** 侧栏父项路由别名：域内子页与页签路由都归到同一个侧栏项高亮。 */
+const ACTIVE_SLUG_ALIASES: Record<string, string[]> = {
+  profile: ['profile', 'profile-plans'],
+  assistant: ['assistant', 'memory', 'assistant-automation', 'assistant-growth'],
+  'collab-overview': ['collab-overview', 'zenloop', 'collab-cluster'],
+  'skill-graph': ['skill-graph', 'skill-market'],
+}
+
 interface DomainGroupedEntry {
   id: string
   title: string
@@ -63,10 +71,11 @@ export function buildDomainGroupedNavItems(
     group.views.forEach((view, indexInGroup) => {
       const page = ZENSKILL_PAGES.find((p) => p.slug === view.slug)
       if (!page) return
-      const isActive =
-        navState.navigator === 'zenskill' &&
-        navState.details?.type === 'zenskill-page' &&
-        navState.details.pageSlug === page.slug
+      const activeSlug = navState.navigator === 'zenskill' &&
+        navState.details?.type === 'zenskill-page'
+        ? navState.details.pageSlug
+        : undefined
+      const isActive = !!activeSlug && (ACTIVE_SLUG_ALIASES[page.slug] ?? [page.slug]).includes(activeSlug)
       entries.push({
         id: `nav:zenskill:${page.slug}`,
         title: t(page.i18nLabelKey),
@@ -107,10 +116,11 @@ export function buildDomainNavBuckets(
     for (const view of group.views) {
       const page = ZENSKILL_PAGES.find((p) => p.slug === view.slug)
       if (!page) continue
-      const isActive =
-        navState.navigator === 'zenskill' &&
-        navState.details?.type === 'zenskill-page' &&
-        navState.details.pageSlug === page.slug
+      const activeSlug = navState.navigator === 'zenskill' &&
+        navState.details?.type === 'zenskill-page'
+        ? navState.details.pageSlug
+        : undefined
+      const isActive = !!activeSlug && (ACTIVE_SLUG_ALIASES[page.slug] ?? [page.slug]).includes(activeSlug)
       buckets[group.hostDomain].push({
         id: `nav:zenskill:${page.slug}`,
         title: t(page.i18nLabelKey),

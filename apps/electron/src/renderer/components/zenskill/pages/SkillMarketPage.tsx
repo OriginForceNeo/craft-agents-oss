@@ -470,12 +470,11 @@ export function SkillMarketPage({ workspaceId }: { workspaceId?: string; initial
       {/* Page header（B0：走基元） */}
       <PageHeader
         icon={Store}
-        title={t('zenskill.market.title')}
-        subtitle={t('zenskill.market.subtitle')}
+        title="技能市场"
+        subtitle="已装技能与市场；安装与更新都需确认，不自动升级。"
         tabs={<DomainTabs inline tabs={[
         { key: 'graph', label: '图谱', route: 'zenskill/skill-graph' },
         { key: 'market', label: '市场', active: true },
-        { key: 'library', label: '技能库', route: 'skills' },
       ]} />}
       />
       

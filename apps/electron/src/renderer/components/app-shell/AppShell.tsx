@@ -2921,6 +2921,9 @@ function AppShellContent({
                     pinnedSessionIds: pinned.sessions,
                     onTogglePin: togglePin,
                     onOpenProject: handleJumpToProjectSessions,
+                    activeZenSkillSlug: isZenSkillNavigation(navState)
+                      ? (navState.details as { pageSlug?: string } | null)?.pageSlug ?? null
+                      : null,
                   })}
                 />
                 {/* Agent Tree: Hierarchical list of agents */}

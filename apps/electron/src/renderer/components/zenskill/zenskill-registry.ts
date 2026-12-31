@@ -25,6 +25,8 @@ import { ZenSkillInsights } from './pages/ZenSkillInsights'
 import { ZenSkillProfile } from './pages/ZenSkillProfile'
 import { PlansPage } from './pages/PlansPage'
 import { AssistantSettingsPage } from './pages/AssistantSettingsPage'
+import { AssistantAutomationPage } from './pages/AssistantAutomationPage'
+import { AssistantGrowthPage } from './pages/AssistantGrowthPage'
 import { CollabOverviewPage } from './pages/CollabOverviewPage'
 import { CollabClusterPage } from './pages/CollabClusterPage'
 import { ZenSkillCollaboration } from './pages/ZenSkillCollaboration'
@@ -109,6 +111,18 @@ const PAGE_COMPONENTS: Array<Omit<ZenSkillPageRegistration, 'hostDomain' | 'mode
   {
     slug: 'assistant',
     component: AssistantSettingsPage,
+    icon: SlidersHorizontal,
+    i18nLabelKey: 'zenskill.assistant.title',
+  },
+  {
+    slug: 'assistant-automation',
+    component: AssistantAutomationPage,
+    icon: SlidersHorizontal,
+    i18nLabelKey: 'zenskill.assistant.title',
+  },
+  {
+    slug: 'assistant-growth',
+    component: AssistantGrowthPage,
     icon: SlidersHorizontal,
     i18nLabelKey: 'zenskill.assistant.title',
   },

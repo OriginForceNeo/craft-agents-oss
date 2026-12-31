@@ -222,9 +222,11 @@ export function MemoryBrowser({ workspaceId }: ZenSkillPageProps) {
           </>
         }
         tabs={<DomainTabs inline tabs={[
-        { key: 'settings', label: '设定', route: 'zenskill/assistant' },
-        { key: 'memory', label: '记忆', active: true },
-      ]} />}
+          { key: 'settings', label: '设定', route: 'zenskill/assistant' },
+          { key: 'memory', label: '记忆', active: true, route: 'zenskill/memory' },
+          { key: 'automation', label: '自动化', route: 'zenskill/assistant-automation' },
+          { key: 'growth', label: '成长', route: 'zenskill/assistant-growth' },
+        ]} />}
       />
       
 
