@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useMemo, useState } from 'react'
 import { PageHeader } from '../ui/PageHeader'
+import { DomainTabs } from '../ui/DomainTabs'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Network, Users, FileCode2, Send, PlugZap, Trash2, Pencil } from 'lucide-react'
@@ -147,6 +148,11 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
           </>
         }
       />
+      <DomainTabs tabs={[
+        { key: 'overview', label: '总览', route: 'zenskill/collab-overview' },
+        { key: 'loop', label: '回路', route: 'zenskill/zenloop' },
+        { key: 'cluster', label: '集群', active: true },
+      ]} />
 
       {/* C1 KPI ×4 */}
       <section className="rounded-[14px] border border-border bg-card p-4">

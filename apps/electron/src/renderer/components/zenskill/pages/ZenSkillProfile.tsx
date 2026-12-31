@@ -8,7 +8,7 @@
  * 广播（useMcpTool 内订阅），不做手动 refetch。后端工具并行开发中，
  * 所有 payload 读取均为防御式（可选链 + 字段缺失回退）。
  */
-import React, { useCallback, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -16,6 +16,7 @@ import {
   Plus, Trash2, Pencil, Check, X, ChevronDown,
 } from 'lucide-react'
 import { PageHeader } from '../ui/PageHeader'
+import { DomainTabs } from '../ui/DomainTabs'
 import { useMcpTool, extractMcpJson } from '@/hooks/zenskill/useMcpTool'
 import { RadarChart } from '../panels/RadarChart'
 import { filterScores } from '../panels/GrowthCard'
@@ -146,6 +147,7 @@ interface ReviewData {
 
 interface ZenSkillProfileProps {
   workspaceId?: string
+  initialTab?: string
 }
 
 const FIVE_DIMS = ['proficiency', 'stability', 'satisfaction', 'responsiveness', 'memory']
@@ -213,7 +215,7 @@ function TrendLine({ values, color = 'currentColor', height = 40, width = 200 }:
   )
 }
 
-export function ZenSkillProfile({ workspaceId }: ZenSkillProfileProps) {
+export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProps) {
   const { t } = useTranslation()
 
   // Dimension labels resolve through i18n (Chinese fallback) so the legend,
@@ -281,6 +283,14 @@ export function ZenSkillProfile({ workspaceId }: ZenSkillProfileProps) {
     } catch { /* ignore */ }
     return { trend: true, energy: true }
   })
+  const [activeProfileTab, setActiveProfileTab] = useState<'status' | 'goals' | 'habits'>('status')
+  const setSectionCollapsed = (key: string, value: boolean) => {
+    setCollapsed((cur) => {
+      const next = { ...cur, [key]: value }
+      try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next)) } catch { /* ignore */ }
+      return next
+    })
+  }
   const toggleSection = (key: string) => {
     setCollapsed((cur) => {
       const next = { ...cur, [key]: !cur[key] }
@@ -288,6 +298,17 @@ export function ZenSkillProfile({ workspaceId }: ZenSkillProfileProps) {
       return next
     })
   }
+  const focusProfileSection = useCallback((key: 'goals' | 'habits') => {
+    setActiveProfileTab(key)
+    setSectionCollapsed(key, false)
+    window.setTimeout(() => {
+      document.getElementById(`zs-profile-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }, [])
+  useEffect(() => {
+    if (initialTab === 'goals' || initialTab === 'habits') focusProfileSection(initialTab)
+    else if (initialTab === 'status' || !initialTab) setActiveProfileTab('status')
+  }, [initialTab, focusProfileSection])
   const SectionCollapse = ({ id }: { id: string }) => (
     <button
       className="ml-auto p-0.5 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/50 transition-colors"
@@ -460,12 +481,21 @@ export function ZenSkillProfile({ workspaceId }: ZenSkillProfileProps) {
           </>
         }
       />
+      <DomainTabs tabs={[
+        { key: 'status', label: '状态', active: activeProfileTab === 'status', onClick: () => {
+          setActiveProfileTab('status')
+          document.getElementById('zs-profile-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } },
+        { key: 'goals', label: '目标', active: activeProfileTab === 'goals', onClick: () => focusProfileSection('goals') },
+        { key: 'plans', label: '计划', route: 'zenskill/profile-plans' },
+        { key: 'habits', label: '习惯', active: activeProfileTab === 'habits', onClick: () => focusProfileSection('habits') },
+      ]} />
 
       {hasError && (
         <div className={`${ZS.errorBanner} mx-5 mt-3`}>{firstError}</div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-6 py-5">
+      <div id="zs-profile-top" className="flex-1 overflow-y-auto px-6 py-5">
         <div className="space-y-4">
           {/* 1. Header: Realm + Score + Energy */}
           <div className={`${ZS.card}`}>
@@ -613,7 +643,7 @@ export function ZenSkillProfile({ workspaceId }: ZenSkillProfileProps) {
           </div>
 
           {/* 6. Habit tracking: per-habit rows + habit_set/habit_delete management — collapsible */}
-          <div className={`${ZS.card}`}>
+          <div id="zs-profile-habits" className={`${ZS.card}`}>
             <div className={ZS.sectionHeader}>
               <Flame className="h-3.5 w-3.5 text-energy-low-text" />
               <span className={ZS.body + ' font-medium text-muted-foreground'}>
@@ -745,7 +775,7 @@ export function ZenSkillProfile({ workspaceId }: ZenSkillProfileProps) {
           </div>
 
           {/* 6b. Goal management: goal_progress cards + goal_set/goal_update/goal_delete — collapsible */}
-          <div className={`${ZS.card}`}>
+          <div id="zs-profile-goals" className={`${ZS.card}`}>
             <div className={ZS.sectionHeader}>
               <Target className="h-3.5 w-3.5 text-muted-foreground" />
               <span className={ZS.body + ' font-medium text-muted-foreground'}>

@@ -17,6 +17,7 @@ import { CalendarClock, AlertTriangle, Link2, Activity, ArrowUpRight } from 'luc
 import { useMcpTool, extractMcpJson } from '@/hooks/zenskill/useMcpTool'
 import { ZENSKILL_SOURCE_SLUG } from '../zenskill-registry'
 import { PageHeader } from '../ui/PageHeader'
+import { DomainTabs } from '../ui/DomainTabs'
 import { EmptyState } from '../ui/EmptyState'
 
 interface GoalEntry {
@@ -156,6 +157,12 @@ export const PlansPage: React.FC<PlansPageProps> = ({ workspaceId }) => {
   return (
     <div className="flex h-full flex-col">
       <PageHeader title="计划" subtitle="从「目标」长出来的里程碑，连同绑定的待办一起看。" icon={CalendarClock} />
+      <DomainTabs tabs={[
+        { key: 'status', label: '状态', route: 'zenskill/profile' },
+        { key: 'goals', label: '目标', route: 'zenskill/profile/goals' },
+        { key: 'plans', label: '计划', active: true },
+        { key: 'habits', label: '习惯', route: 'zenskill/profile/habits' },
+      ]} />
       <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col gap-4 overflow-y-auto p-4">
       {/* C1 里程碑时间轴 */}
       <section className="rounded-[14px] border border-border bg-card p-4">

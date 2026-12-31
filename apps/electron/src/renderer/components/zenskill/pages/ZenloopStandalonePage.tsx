@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { RefreshCw, Sprout, Play, Pause, Lightbulb, ClipboardList } from 'lucide-react'
 import { PageHeader } from '../ui/PageHeader'
+import { DomainTabs } from '../ui/DomainTabs'
 import { EmptyState } from '../ui/EmptyState'
 import { useMcpTool, extractMcpJson } from '@/hooks/zenskill/useMcpTool'
 import { ZS } from '../panels/tokens'
@@ -163,6 +164,11 @@ export function ZenloopStandalonePage({ workspaceId }: ZenloopStandalonePageProp
         title={t('zenskill.zenloop.title', 'ZenLoop')}
         subtitle={t('zenskill.zenloop.subtitle', '自动化反思循环')}
       />
+      <DomainTabs tabs={[
+        { key: 'overview', label: '总览', route: 'zenskill/collab-overview' },
+        { key: 'loop', label: '回路', active: true },
+        { key: 'cluster', label: '集群', route: 'zenskill/collab-cluster' },
+      ]} />
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-6 py-5">

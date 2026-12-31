@@ -297,7 +297,7 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
               <div className="zsp-ch">
                 <h3>今日行动</h3>
                 <span>
-                  <button type="button" className="zsp-link" onClick={() => navigate('zenskill/gtd?tab=actions' as Route)}>
+                  <button type="button" className="zsp-link" onClick={() => navigate('zenskill/gtd/actions' as Route)}>
                     全部 {topActions.length} 件 →
                   </button>
                 </span>
@@ -306,7 +306,7 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
                 <EmptyState
                   title="今天还没有安排"
                   hint="去「行动」把待办提上来，或先在收件箱捕获一条"
-                  action={<button type="button" className="zsp-btn pri sm" onClick={() => navigate('zenskill/gtd?tab=actions' as Route)}>去行动</button>}
+                  action={<button type="button" className="zsp-btn pri sm" onClick={() => navigate('zenskill/gtd/actions' as Route)}>去行动</button>}
                 />
               ) : topActions.slice(0, 6).map((a, i) => (
                 <div key={a.id ?? `${a.title}-${i}`} className="zsp-row">

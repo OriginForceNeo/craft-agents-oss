@@ -24,7 +24,8 @@
  *   3. 幂等 —— 对输出再跑一次结果不变（「其他」已存在时直接返回）。
  */
 import type * as React from 'react'
-import { ChevronRight, FolderKanban, Inbox, MessageSquare, MoreHorizontal, Pin, Plus, Sparkles } from 'lucide-react'
+import { FolderKanban, Inbox, MessageSquare, MoreHorizontal, Pin, Plus, Sparkles } from 'lucide-react'
+import { navigate, type Route } from '@/lib/navigate'
 import { ProjectRowMenu, SessionRowMenu } from './shell-row-menus'
 import type { LinkItem, SidebarItem } from '@/components/app-shell/LeftSidebar'
 
@@ -217,8 +218,8 @@ const GROWTH_ENTRIES: ReadonlyArray<{ id: string; labelKey: string }> = [
  *   置顶（今日）→ 项目 → 工作（洞察 / 行动 / 技能）→ 成长（画像 / 助手 / 协同）→ 其他（折叠）。
  */
 export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv): SidebarItem[] {
-  // 幂等：已重排过就直接返回
-  if (links.some((item) => isLink(item) && item.id === SHELL_OTHER_ID)) return links
+  // 幂等：已重排过（工作域条目已在顶层）就直接返回
+  if (links.some((item) => isLink(item) && item.id === 'nav:zenskill:insights' && !item.items)) return links
 
   const take = (id: string): LinkItem | undefined =>
     links.find((item): item is LinkItem => isLink(item) && item.id === id)
@@ -230,13 +231,6 @@ export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv
   // 所有 ZenSkill 页面条目（不论原先挂在哪个原生分组的子项里）
   const zensillItems = collect(links, (item) => isZensillItem(item))
   const byInnerId = new Map(zensillItems.map((item) => [item.id, item]))
-
-  // 工作 / 成长占用的 ZenSkill 条目（其余进「其他」）
-  const usedZensill = new Set<string>([
-    PINNED_FIRST_ID,
-    ...WORK_ZENSKILL_IDS,
-    ...GROWTH_ENTRIES.map((e) => e.id),
-  ])
 
   // ── 清理被收走的子项 ────────────────────────────────────────────
   const cleanProjectItems = trimSeparators(stripZensill(projects?.items))
@@ -455,6 +449,8 @@ export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv
     ...skills,
     items: undefined,
     expandable: false,
+    // D4.2：侧栏「技能」进入技能域页面（图谱），市场与技能库走页内页签
+    onClick: () => navigate('zenskill/skill-graph' as Route),
   }
 
   // ── 置顶 / 工作 / 成长 ──────────────────────────────────────────
@@ -478,52 +474,9 @@ export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv
     }
   }).filter((x): x is LinkItem => !!x)
 
-  // ── 「其他」组：未归位的 ZenSkill 子页 + 原生低频入口 ───────────
-  const restZensill = zensillItems.filter((item) => !usedZensill.has(item.id))
-
-  const nativeOut: SidebarItem[] = []
-  // S3：原生入口已归位到会话列表头部「更多入口」工具栏 / 底部用户块齿轮 / 设置，不再进「其他」
-  const usedTopLevel = new Set<string>([
-    'nav:skills', 'nav:projects',
-    'nav:allSessions', 'nav:labels', 'nav:sources', 'nav:pages', 'nav:automations',
-    'nav:settings', 'nav:whats-new',
-  ])
-  for (const item of links) {
-    if (!isLink(item)) continue
-    if (usedTopLevel.has(item.id)) continue
-    if (isZensillItem(item)) continue
-    // 子项里挂着的 ZenSkill 条目已被提级进 工作 / 成长 / 其他 ⇒ 从原生容器里剥掉，避免重复
-    if (item.items) {
-      const stripped = stripZensill(item.items)
-      nativeOut.push({
-        ...item,
-        items: stripped.length > 0 ? stripped : undefined,
-        expandable: item.expandable && stripped.length > 0,
-      })
-    } else {
-      nativeOut.push(item)
-    }
-  }
-
-  const otherItems: SidebarItem[] = [
-    ...restZensill,
-    ...(restZensill.length > 0 && nativeOut.length > 0
-      ? [{ id: 'separator:zenskill-other-native', type: 'separator' as const }]
-      : []),
-    ...nativeOut,
-  ]
-
-  const other: LinkItem = {
-    id: SHELL_OTHER_ID,
-    title: env.t('zenskill.shell.other'),
-    icon: ChevronRight,
-    variant: 'ghost',
-    expandable: otherItems.length > 0,
-    expanded: env.isExpanded(SHELL_OTHER_ID),
-    onToggle: () => env.toggleExpanded(SHELL_OTHER_ID),
-    onClick: () => env.toggleExpanded(SHELL_OTHER_ID),
-    items: otherItems,
-  }
+  // D4.2 侧栏没有「其他」组：其余 ZenSkill 子页归位到各域页内页签
+  // （画像·目标/计划/习惯、助手·记忆、协同·回路/集群、技能·图谱/市场）；
+  // 未在 D4.2 页面清单中的旧页不再出现在侧栏，路由仍保留以兼容旧深链。
 
   // 置顶区追加：置顶项目 → 置顶会话（与原型 v4.2 置顶组一致，pin 图标常显）
   const pinnedExtras: LinkItem[] = []
@@ -581,6 +534,5 @@ export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv
   if (cleanProjects) out.push(cleanProjects)
   out.push(...work)
   out.push(...growth)
-  if (otherItems.length > 0) out.push(other)
   return out
 }

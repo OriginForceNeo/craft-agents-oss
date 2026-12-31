@@ -20,6 +20,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Network, Search, ChevronLeft, X } from 'lucide-react'
 import { PageHeader } from '../ui/PageHeader'
+import { DomainTabs } from '../ui/DomainTabs'
 import { useMcpTool } from '@/hooks/zenskill/useMcpTool'
 import { ErrorBoundary } from '../panels/ErrorBoundary'
 import { RadarChart } from '../panels/RadarChart'
@@ -732,6 +733,11 @@ export function ZenSkillSkillGraph({ workspaceId }: ZenSkillPageProps) {
           </div>
         }
       />
+      <DomainTabs tabs={[
+        { key: 'graph', label: '图谱', active: true },
+        { key: 'market', label: '市场', route: 'zenskill/skill-market' },
+        { key: 'library', label: '技能库', route: 'skills' },
+      ]} />
 
       {hasError && <div className={`${ZS.errorBanner} mx-5 mt-3`}>{growth.error}</div>}
 

@@ -21,6 +21,7 @@ import {
   Sparkles, ShieldCheck, Boxes, Brain, Store, Repeat, ChevronRight, MessageSquare, Gauge,
 } from 'lucide-react'
 import { PageHeader } from '../ui/PageHeader'
+import { DomainTabs } from '../ui/DomainTabs'
 import { EmptyState } from '../ui/EmptyState'
 import { navigate, routes, type Route } from '@/lib/navigate'
 import { useMcpTool, extractMcpJson } from '@/hooks/zenskill/useMcpTool'
@@ -132,12 +133,13 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
 
   const go = (route: Route) => navigate(route)
 
+  const sm2 = useMemo(() => extractMcpJson(summary.data) as SummaryData | null, [summary.data])
+
   if (!workspaceId) {
     return <div className="p-6 text-sm text-neutral">未连接 ZenSkill 工作区。</div>
   }
 
   const slow = growth.loading || memory.loading || persona.loading
-  const sm2 = useMemo(() => extractMcpJson(summary.data) as SummaryData | null, [summary.data])
   const companionDays = sm2?.companion_days ?? 0
   const sessionsTotal = sm2?.sessions_total ?? 0
 
@@ -154,6 +156,10 @@ export const AssistantSettingsPage: React.FC<Props> = ({ workspaceId }) => {
           </button>
         }
       />
+      <DomainTabs tabs={[
+        { key: 'settings', label: '设定', active: true },
+        { key: 'memory', label: '记忆', route: 'zenskill/memory' },
+      ]} />
 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-4 p-4">
