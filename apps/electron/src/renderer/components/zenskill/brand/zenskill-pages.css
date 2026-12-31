@@ -1,0 +1,290 @@
+/*
+ * ZenSkill 页面骨架样式 —— 与 D4.2 高保真源稿对齐的共享布局/卡片/读数基元。
+ * 作用域：[data-zs-page] 根节点（只作用于已按 D4.2 重排的页面）。
+ * 取值来源：docs/design/source/zenskill-hifi-prototype-v4_2.html
+ *   .m-b .grid .card .ch .kpi .row .tag .pb .chip .seg .btn .note .empty
+ */
+
+[data-zs-page] {
+  --zsp-p: #5b4fc4;
+  --zsp-p2: #7a6fe0;
+  --zsp-psoft: #edecfd;
+  --zsp-ink: #1c2026;
+  --zsp-sub: #5a6069;
+  --zsp-faint: #8d939c;
+  --zsp-line: #e2e5ea;
+  --zsp-line2: #eceef2;
+  --zsp-soft: #f6f7f9;
+  --zsp-card: #fff;
+  --zsp-g: #2f9e6b;
+  --zsp-gsoft: #e7f6ee;
+  --zsp-y: #b8860b;
+  --zsp-ysoft: #fbf3dc;
+  --zsp-o: #c4622d;
+  --zsp-osoft: #fbeade;
+  --zsp-b: #2f6fc4;
+  --zsp-bsoft: #e7f0fd;
+  --zsp-gray: #6b7280;
+  --zsp-nsoft: #f1f2f4;
+}
+
+.dark [data-zs-page] {
+  --zsp-p: #a79ff2;
+  --zsp-p2: #8f85e8;
+  --zsp-psoft: rgba(122, 111, 224, 0.18);
+  --zsp-ink: var(--foreground, #e8e8ef);
+  --zsp-sub: var(--muted-foreground, #b9b9c6);
+  --zsp-faint: var(--faint-foreground, #8a8a96);
+  --zsp-line: var(--border, rgba(255, 255, 255, 0.14));
+  --zsp-line2: rgba(255, 255, 255, 0.08);
+  --zsp-soft: rgba(255, 255, 255, 0.05);
+  --zsp-card: var(--card, #1c1c22);
+  --zsp-nsoft: rgba(255, 255, 255, 0.08);
+}
+
+[data-zs-page] .zsp-b {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+}
+
+[data-zs-page] .zsp-grid {
+  display: grid;
+  gap: 14px;
+}
+
+[data-zs-page] .zsp-card {
+  background: var(--zsp-card);
+  border: 1px solid var(--zsp-line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+[data-zs-page] .zsp-card--tight {
+  padding: 12px 14px;
+}
+
+[data-zs-page] .zsp-ch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+[data-zs-page] .zsp-ch h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--zsp-ink);
+}
+
+[data-zs-page] .zsp-ch > span {
+  font-size: 10.5px;
+  color: var(--zsp-faint);
+}
+
+[data-zs-page] .zsp-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+[data-zs-page] .zsp-kpi .l {
+  font-size: 10.5px;
+  color: var(--zsp-faint);
+}
+
+[data-zs-page] .zsp-kpi .v {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--zsp-ink);
+}
+
+[data-zs-page] .zsp-kpi .v small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--zsp-sub);
+  margin-left: 3px;
+}
+
+[data-zs-page] .zsp-kpi .s {
+  font-size: 10.5px;
+  color: var(--zsp-sub);
+}
+
+[data-zs-page] .zsp-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--zsp-line2);
+  font-size: 12px;
+}
+
+[data-zs-page] .zsp-row:last-child {
+  border-bottom: none;
+}
+
+[data-zs-page] .zsp-row .tx {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--zsp-sub);
+}
+
+[data-zs-page] .zsp-row .mi {
+  font-size: 10.5px;
+  color: var(--zsp-faint);
+  white-space: nowrap;
+}
+
+[data-zs-page] .zsp-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--zsp-nsoft);
+  color: var(--zsp-gray);
+}
+
+[data-zs-page] .zsp-tag.p { background: var(--zsp-psoft); color: var(--zsp-p); }
+[data-zs-page] .zsp-tag.g { background: var(--zsp-gsoft); color: var(--zsp-g); }
+[data-zs-page] .zsp-tag.y { background: var(--zsp-ysoft); color: var(--zsp-y); }
+[data-zs-page] .zsp-tag.o { background: var(--zsp-osoft); color: var(--zsp-o); }
+[data-zs-page] .zsp-tag.b { background: var(--zsp-bsoft); color: var(--zsp-b); }
+
+[data-zs-page] .zsp-pb {
+  height: 6px;
+  border-radius: 4px;
+  background: var(--zsp-line2);
+  overflow: hidden;
+}
+
+[data-zs-page] .zsp-pb i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--zsp-p);
+}
+
+[data-zs-page] .zsp-note {
+  font-size: 10.5px;
+  color: var(--zsp-faint);
+  line-height: 1.75;
+}
+
+[data-zs-page] .zsp-empty {
+  padding: 22px;
+  text-align: center;
+  color: var(--zsp-faint);
+  font-size: 11.5px;
+}
+
+[data-zs-page] .zsp-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  border: 1px solid var(--zsp-line);
+  background: var(--zsp-card);
+  font-size: 11px;
+  color: var(--zsp-sub);
+  cursor: pointer;
+  user-select: none;
+  margin: 0 4px 4px 0;
+}
+
+[data-zs-page] .zsp-chip:hover {
+  border-color: var(--zsp-p2);
+}
+
+[data-zs-page] .zsp-chip.on {
+  background: var(--zsp-psoft);
+  border-color: var(--zsp-p2);
+  color: var(--zsp-p);
+  font-weight: 600;
+}
+
+[data-zs-page] .zsp-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--zsp-line);
+  background: var(--zsp-card);
+  color: var(--zsp-sub);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+[data-zs-page] .zsp-btn:hover { border-color: var(--zsp-p2); color: var(--zsp-p); }
+[data-zs-page] .zsp-btn.pri { background: var(--zsp-p); border-color: var(--zsp-p); color: #fff; }
+[data-zs-page] .zsp-btn.pri:hover { background: var(--zsp-p2); }
+[data-zs-page] .zsp-btn.ghost { background: var(--zsp-soft); border-color: transparent; }
+[data-zs-page] .zsp-btn.sm { height: 24px; font-size: 11px; padding: 0 9px; }
+[data-zs-page] .zsp-btn:disabled { opacity: 0.45; cursor: default; }
+
+[data-zs-page] .zsp-seg {
+  display: inline-flex;
+  border: 1px solid var(--zsp-line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--zsp-card);
+}
+
+[data-zs-page] .zsp-seg button {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  color: var(--zsp-sub);
+  border-right: 1px solid var(--zsp-line);
+  cursor: pointer;
+}
+
+[data-zs-page] .zsp-seg button:last-child { border-right: none; }
+[data-zs-page] .zsp-seg button.on { background: var(--zsp-p); color: #fff; }
+
+[data-zs-page] .zsp-link {
+  color: var(--zsp-p);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+[data-zs-page] .zsp-link:hover { text-decoration: underline; }
+
+[data-zs-page] .zsp-input {
+  height: 30px;
+  border: 1px solid var(--zsp-line);
+  border-radius: 7px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--zsp-ink);
+  background: var(--zsp-card);
+  outline: none;
+}
+
+[data-zs-page] .zsp-input:focus { border-color: var(--zsp-p2); }
+
+[data-zs-page] .zsp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 6px;
+}

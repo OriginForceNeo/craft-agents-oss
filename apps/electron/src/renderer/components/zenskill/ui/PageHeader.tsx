@@ -33,7 +33,7 @@ export function PageHeader({ title, subtitle, icon: Icon, actions, className }: 
   return (
     <div className={'shrink-0 ' + (className ?? '')}>
       <div
-        className="flex min-w-0 items-center gap-2 border-b border-border/30 px-4"
+        className="flex min-w-0 items-center gap-2 border-b border-border/30 pl-4 pr-2"
         style={{ height: 42 }}
       >
         {Icon ? <Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" /> : null}

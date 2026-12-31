@@ -79,6 +79,7 @@ import { PanelStackContainer } from "./PanelStackContainer"
 import { CompactSessionListFilter } from "./CompactSessionListFilter"
 import type { ChatDisplayHandle } from "./ChatDisplay"
 import { LeftSidebar } from "./LeftSidebar"
+import { version as appVersion } from '../../../../package.json'
 import { useSession } from "@/hooks/useSession"
 import { ensureSessionMessagesLoadedAtom } from "@/atoms/sessions"
 import { AppShellProvider, type AppShellContextType } from "@/context/AppShellContext"
@@ -112,6 +113,7 @@ import { ZenSkillToastMount } from "@/components/zenskill/ZenSkillToastMount"
 import { buildDomainNavBuckets } from "@/components/zenskill/zenskill-nav-items"
 import { applyShellNavPolicy, resolveShellNavCollapsed } from "@/components/zenskill/shell-nav-policy"
 import "@/components/zenskill/brand/zenskill-shell.css"
+import "@/components/zenskill/brand/zenskill-pages.css"
 import { pageIcon } from "@/components/pages/page-visuals"
 import { navigate, routes } from "@/lib/navigate"
 import {
@@ -2567,14 +2569,14 @@ function AppShellContent({
                 <span className="min-w-0 leading-tight">
                   <span className="zs-brand-name block font-semibold truncate">ZenSkill</span>
                   <span className="zs-brand-sub block text-faint-foreground truncate">
-                    v0.9.22 · 设计稿 D4.2
+                    {`v${appVersion} · 设计稿 D4.2`}
                   </span>
                 </span>
               </div>
               {/* Sidebar Top Section */}
               <div className="flex-1 flex flex-col min-h-0">
                 {/* New Session Button - Gmail-style, with context menu for "Open in New Window" */}
-                <div className="px-4 pt-2.5 pb-2.5 shrink-0">
+                <div className="px-2 pt-2 pb-2.5 shrink-0">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div>

@@ -6,22 +6,15 @@
  */
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Zap, TrendingUp, Share2, Sparkles } from 'lucide-react'
+import { Zap, Share2, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMcpTool, extractMcpJson } from '@/hooks/zenskill/useMcpTool'
-import { CompanionCard, type CompanionSummary } from '../panels/CompanionCard'
-import { EnergyBar } from '../panels/EnergyBar'
+import type { CompanionSummary } from '../panels/CompanionCard'
 import { PageToChatBridge } from '../PageToChatBridge'
-import { HabitHeatmap } from '../panels/HabitHeatmap'
-import { RadarChart } from '../panels/RadarChart'
-import { filterScores } from '../panels/GrowthCard'
-import { InsightsPanel } from '../panels/InsightsPanel'
-import { ErrorBoundary } from '../panels/ErrorBoundary'
-import { ZS } from '../panels/tokens'
 import { ZENSKILL_SOURCE_SLUG } from '../zenskill-registry'
 import { PageHeader } from '../ui/PageHeader'
-import { navigate, type Route } from '@/lib/navigate'
 import { EmptyState } from '../ui/EmptyState'
+import { navigate, type Route } from '@/lib/navigate'
 import { LevelUpCeremony } from './LevelUpCeremony'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { ZS_CAPABILITY_MATRIX, ZS_CAPABILITY_SUMMARY, ZS_CAPABILITY_SOURCE, type ZsCapabilityStatus } from '../capabilityMatrix'
@@ -80,7 +73,7 @@ interface ReviewData {
 }
 
 interface HabitsData {
-  habits?: { completed?: Record<string, boolean> }[]
+  habits?: { name?: string; completed?: Record<string, boolean> }[]
 }
 
 interface GrowthSkill {
@@ -137,9 +130,6 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
 
   const isLoading = companion.loading || review.loading || habits.loading || dashboard.loading || energy.loading
   const hasError = companion.error || review.error || habits.error || dashboard.error || energy.error
-  const anyData = companion.data || review.data || habits.data || dashboard.data
-
-  const firstHabitCompleted = habits.data?.habits?.[0]?.completed
 
   // MVP-1 PageToChatBridge prompt — energy / todo snapshot as a planning
   // request; companion_summary is the richest source, energy/daily_review
@@ -198,20 +188,40 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
     }
   }, [workspaceId, sharing, t])
 
+  const anyData = !!(companion.data || review.data || habits.data || dashboard.data || energy.data)
+  const pending = companion.data?.pending_actions ?? nextActions.data?.items?.length ?? 0
+  const completed = review.data?.actions?.completed ?? 0
+  const energyStatus = energy.data?.status ?? companion.data?.energy
+  const habitRows = habits.data?.habits ?? []
+  const habitSummary = habitRows.map((h, i) => {
+    const vals = Object.values(h.completed ?? {})
+    const done = vals.filter(Boolean).length
+    return { name: h.name || `习惯 ${i + 1}`, done, total: vals.length }
+  })
+  const openInsights = insights.data?.items ?? []
+  const topActions = (nextActions.data?.items ?? nextActions.data?.actions ?? [])
+    .slice()
+    .sort((a, b) => String(a.priority ?? 'P9').localeCompare(String(b.priority ?? 'P9')))
+  const badges = achievements.data?.badges ?? []
+  const skillCategories = skillBrowse.data?.categories ?? []
+  const skillTotal = dashboard.data?.installed_skills ?? dashboard.data?.active_skills ?? skillBrowse.data?.total
+  const insightTotal = openInsights.length
+
   return (
-    <div className="flex flex-col h-full">
-      {/* Page header（对齐 v4.3：42px 标题条 + 30px 副标题条，尺寸统一由基元管） */}
+    <div data-zs-page="overview" className="flex flex-col h-full">
       <PageHeader
         icon={Zap}
         title={t('zenskill.overview.title', '今日')}
-        subtitle={t('zenskill.overview.subtitle', '今天有什么在等你，态势与执行一屏看完')}
+        subtitle={review.data?.message || companion.data?.mood || t('zenskill.overview.subtitle', '今天有什么在等你，态势与执行一屏看完')}
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5">
             {isLoading && !anyData && (
               <div className="h-1.5 w-16 rounded bg-muted/60 overflow-hidden">
                 <div className="h-full w-1/2 bg-accent/50 animate-pulse" />
               </div>
             )}
+            <button type="button" className="zsp-btn ghost sm" onClick={() => navigate('zenskill/zenloop' as Route)}>复盘</button>
+            <button type="button" className="zsp-btn pri sm" onClick={() => navigate('zenskill/zenloop' as Route)}>开始回路</button>
             <button
               type="button"
               onClick={() => void handleShare()}
@@ -241,323 +251,196 @@ export function ZenSkillOverview({ workspaceId, onNavigateToChat }: ZenSkillOver
         }
       />
 
-      {/* 态势带（v4.3 C8：长期姿态 + 下一步 3 件；读数全部来自工具，缺值显「—」） */}
-      {(() => {
-        // useMcpTool 已经把 MCP 返回的 content[0].text 解析成对象再 setData（见
-        // hooks/zenskill/useMcpTool.ts 的 setData(parsed)），这里不能再 extract 一次，
-        // 否则 payload 没有 success 字段 ⇒ 全部判空 ⇒ 五个 chip 恒显「—」（真机实测到的 bug）。
-        const asJson = <T,>(v: unknown): T | null =>
-          v && typeof v === 'object' && 'success' in (v as Record<string, unknown>)
-            ? (extractMcpJson(v) as T | null)
-            : ((v as T | null) ?? null)
-        const dash = asJson<DashboardData>(dashboard.data)
-        const mem = asJson<MemLayerStats>(memLayers.data)
-        const act = asJson<{ items?: NextAction[]; actions?: NextAction[] }>(nextActions.data)
-        const growthData = asJson<GrowthData>(growth.data)
-        const coreLevel = (growthData?.skills ?? []).find((s) => s.skill_id === 'zenskill-core')?.level ?? ''
-        const semantic = (mem?.stats?.semantic?.count as number | undefined)
-          ?? (mem?.stats?.semantic?.total_facts as number | undefined)
-          ?? (mem?.stats?.semantic?.triples as number | undefined)
-          ?? 0
-        const memTotal = (mem?.stats?.working?.count ?? 0) + (mem?.stats?.episodic?.count ?? 0) + (typeof semantic === 'number' ? semantic : 0)
-        // 缺源就显「—」并在 title 里写明缺哪个字段，绝不用别的数字顶替。
-        // 会话：引擎当前版本还没有 sessions_active/sessions_total，
-        //       有则显示未归档段数，没有就如实退到 dashboard_summary.today_sessions（并标注「今日」）。
-        const chips: Array<{ k: string; v: string; accent?: boolean; hint?: string }> = [
-          {
-            k: '陪伴',
-            v: dash?.companion_days != null ? `${dash.companion_days} 天` : '—',
-            hint: dash?.companion_days != null ? undefined : '引擎未返回 companion_days（dashboard_summary 字段待发版）',
-          },
-          {
-            k: '会话',
-            v:
-              dash?.sessions_active != null
-                ? `${dash.sessions_active} 段（未归档）`
-                : dash?.today_sessions != null
-                  ? `${dash.today_sessions} 段（今日）`
-                  : '—',
-            hint:
-              dash?.sessions_active != null
-                ? undefined
-                : '当前引擎只返回 today_sessions（今日段数）；未归档总数为 dashboard_summary.sessions_active，待发版',
-          },
-          { k: '技能', v: dash?.installed_skills != null ? `${dash.installed_skills}` : '—' },
-          { k: '记忆', v: mem ? `${memTotal}` : '—' },
-          { k: '境界', v: coreLevel || '—', accent: !!coreLevel },
-        ]
-        const top3 = (act?.items ?? act?.actions ?? [])
-          .slice()
-          .sort((a, b) => String(a.priority ?? 'P9').localeCompare(String(b.priority ?? 'P9')))
-          .slice(0, 3)
-        return (
-          <div className="shrink-0 border-b border-border/30 px-5 py-2.5">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              {chips.map((c) => (
-                <span
-                  key={c.k}
-                  title={c.hint}
-                  className={
-                    'inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-caption ' +
-                    (c.accent ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground')
-                  }
-                >
-                  <span className="opacity-70">{c.k}</span>
-                  <span className="font-medium">{c.v}</span>
-                </span>
-              ))}
-              <button
-                type="button"
-                onClick={() => setMatrixOpen(true)}
-                title="点开看 14 项能力矩阵（只读）"
-                className="inline-flex items-center rounded-full bg-accent/10 px-2 py-[2px] text-caption text-accent hover:bg-accent/15"
-              >
-                能力矩阵 {ZS_CAPABILITY_SUMMARY.total} 项：现有 {ZS_CAPABILITY_SUMMARY.existing} · 规划 {ZS_CAPABILITY_SUMMARY.planned} · 待开发 {ZS_CAPABILITY_SUMMARY.todo}
-              </button>
-              <span className="ml-1 text-[10.5px] text-muted-foreground/60">
-                读数来自 dashboard_summary / memory_layers_stats / growth_dashboard
-              </span>
-            </div>
-            <div className="mb-1 flex items-center justify-between">
-              <div className="text-caption font-medium text-foreground">下一步 · {top3.length} 件</div>
-              <button
-                type="button"
-                onClick={() => navigate('zenskill/gtd?tab=actions' as Route)}
-                className="text-[10.5px] text-muted-foreground/70 hover:text-accent"
-                title="去「行动」页看全部待办"
-              >
-                去行动页 →
-              </button>
-            </div>
-            {top3.length ? (
-              <div className="space-y-0.5">
-                {top3.map((a) => (
-                  <div key={a.id ?? a.title} className="flex items-center gap-2 text-[11.5px]">
-                    <span className="w-8 shrink-0 rounded bg-muted px-1 text-center text-[10.5px] text-muted-foreground">
-                      {a.priority || 'P?'}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-foreground">{a.title}</span>
-                    {a.project_id ? (
-                      <span className="shrink-0 rounded bg-muted/70 px-1 text-badge text-muted-foreground" title={`项目 ${a.project_id}`}>
-                        {String(a.project_id).slice(0, 8)}
-                      </span>
-                    ) : null}
-                    {a.source_session_id ? (
-                      <span className="shrink-0 rounded bg-accent/10 px-1 text-badge text-accent" title={`来自会话 ${a.source_session_id}`}>
-                        会话
-                      </span>
-                    ) : null}
-                    <span className="shrink-0 text-[10.5px] text-muted-foreground/70">{a.due_date || ''}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                title={t('zenskill.overview.nextEmpty', '没有待办 · 去「行动」捕获一件事')}
-                hint={t('zenskill.overview.nextEmptyHint', '收件箱里一句话捕获，再澄清成行动。')}
-              />
-            )}
-          </div>
-        )
-      })()}
-
-      {/* Error */}
       {hasError && !anyData && (
-        <div className={`${ZS.errorBanner} mx-5 mt-3`}>
+        <div className="mx-4 mt-3 rounded border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           {companion.error || review.error || habits.error || dashboard.error || energy.error}
         </div>
       )}
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="space-y-4">
-          {/* Loading skeleton */}
-          {isLoading && !anyData && (
-            <div className="space-y-3">
-              <div className={`${ZS.skeleton} w-48`} />
-              <div className={`${ZS.skeleton} w-32`} />
-              <div className={`${ZS.skeleton} w-64`} />
-            </div>
-          )}
-
-          {/* Companion card */}
-          {companion.data && (
-            <CompanionCard
-              companion={companion.data}
-              dailyReviewMsg={review.data?.message}
-              onNavigateToChat={onNavigateToChat}
-            />
-          )}
-
-          {/* Stats grid */}
-          {dashboard.data && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              <div className={ZS.card}>
-                <div className="text-muted-foreground">{t('zenskill.overview.skills', 'Skills')}</div>
-                <div className="text-lg font-semibold">
-                  {dashboard.data.installed_skills ?? dashboard.data.active_skills ?? 0}
-                </div>
-              </div>
-              <div className={ZS.card}>
-                <div className="text-muted-foreground">{t('zenskill.overview.sessions', 'Sessions')}</div>
-                <div className="text-lg font-semibold">
-                  {dashboard.data.today_sessions ?? 0}
-                </div>
-              </div>
-              <div className={ZS.card}>
-                <div className="text-muted-foreground flex items-center gap-1">
-                  {t('zenskill.overview.energy', 'Energy')}
-                </div>
-                <div className="text-lg font-semibold">
-                  {energy.data?.status?.level
-                    ? t(
-                        `zenskill.gtd.review.energyLevel.${energy.data.status.level}`,
-                        energy.data.status.level,
-                      )
-                    : '—'}
-                </div>
+      <div className="zsp-b">
+        {isLoading && !anyData ? (
+          <div className="zsp-empty">正在读取今日概览…</div>
+        ) : (
+          <div className="zsp-grid" style={{ gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}>
+            {/* 4 个 KPI 卡（原型首行） */}
+            <div className="zsp-card" style={{ gridColumn: 'span 3' }}>
+              <div className="zsp-kpi">
+                <span className="l">待办 · 今日</span>
+                <span className="v">{pending}<small>件</small></span>
+                <span className="s">收件箱 {companion.data?.inbox_pending ?? review.data?.inbox?.pending ?? '—'} 件待澄清</span>
               </div>
             </div>
-          )}
-
-          {/* Skill categories breakdown (九域分域 chips) */}
-          {skillBrowse.data?.categories && skillBrowse.data.categories.length > 0 && (
-            <div className={ZS.card}>
-              <div className="text-muted-foreground text-xs mb-2">
-                {t('zenskill.overview.skillCategories', '技能分类')} ({skillBrowse.data.total ?? 0})
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {skillBrowse.data.categories.map((cat) => (
-                  <span
-                    key={cat.name}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-medium bg-accent/10 text-accent"
-                  >
-                    {cat.name}
-                    <span className="text-muted-foreground">{cat.count}</span>
-                  </span>
-                ))}
+            <div className="zsp-card" style={{ gridColumn: 'span 3' }}>
+              <div className="zsp-kpi">
+                <span className="l">已完成</span>
+                <span className="v">{completed}<small>件</small></span>
+                <span className="s">{companion.data?.due_today != null ? `到期 ${companion.data.due_today} 件` : '来自 daily_review'}</span>
               </div>
             </div>
-          )}
-
-          {/* Tier / 状态 chips（skills_section_stats + skills_doctor，仅展示） */}
-          {(() => {
-            const tierEntries = Object.entries(sectionStats.data?.tier_counts ?? {})
-              .sort(([a], [b]) => a.localeCompare(b))
-            const dormant = doctorOverview.data?.overview?.by_state?.dormant
-            if (tierEntries.length === 0 && dormant == null) return null
-            return (
-              <div className="flex flex-wrap gap-1.5">
-                {tierEntries.length > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-medium bg-accent/10 text-accent cursor-default">
-                    {t('zenskill.overview.tiers', 'Tiers')}
-                    <span>{tierEntries.map(([k, v]) => `${k} ${v}`).join(' / ')}</span>
-                  </span>
-                )}
-                {dormant != null && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-medium bg-muted text-muted-foreground cursor-default">
-                    {t('zenskill.overview.dormant', 'Dormant')}
-                    <span>{dormant}</span>
-                  </span>
-                )}
+            <div className="zsp-card" style={{ gridColumn: 'span 3' }}>
+              <div className="zsp-kpi">
+                <span className="l">技能</span>
+                <span className="v">{skillTotal ?? '—'}<small>项</small></span>
+                <span className="s">分类 {skillCategories.length} 个</span>
               </div>
-            )
-          })()}
-
-          {/* Energy bar (if companion not available but energy is) */}
-          {!companion.data && energy.data?.status && (
-            <div className={ZS.card}>
-              <EnergyBar
-                level={energy.data.status.level ?? 'unknown'}
-                pct={energy.data.status.pct ?? 0}
-              />
             </div>
-          )}
+            <div className="zsp-card" style={{ gridColumn: 'span 3' }}>
+              <div className="zsp-kpi">
+                <span className="l">能量</span>
+                <span className="v">{energyStatus?.level ? String(energyStatus.level) : '—'}</span>
+                <span className="s">{typeof energyStatus?.pct === 'number' ? `${Math.round(energyStatus.pct * 100)}%` : '来自 energy_level'}</span>
+              </div>
+            </div>
 
-          {/* Habit heatmap */}
-          {firstHabitCompleted && (
-            <div className={ZS.card}>
-              <div className={ZS.sectionHeader}>
-                <span className={ZS.body + ' font-medium text-muted-foreground'}>
-                  {t('zenskill.overview.habits', 'Habits')}
+            {/* 今日行动 */}
+            <div className="zsp-card" style={{ gridColumn: 'span 7' }}>
+              <div className="zsp-ch">
+                <h3>今日行动</h3>
+                <span>
+                  <button type="button" className="zsp-link" onClick={() => navigate('zenskill/gtd?tab=actions' as Route)}>
+                    全部 {topActions.length} 件 →
+                  </button>
                 </span>
               </div>
-              <HabitHeatmap completed={firstHabitCompleted} days={7} />
+              {topActions.length === 0 ? (
+                <EmptyState
+                  title="今天还没有安排"
+                  hint="去「行动」把待办提上来，或先在收件箱捕获一条"
+                  action={<button type="button" className="zsp-btn pri sm" onClick={() => navigate('zenskill/gtd?tab=actions' as Route)}>去行动</button>}
+                />
+              ) : topActions.slice(0, 6).map((a, i) => (
+                <div key={a.id ?? `${a.title}-${i}`} className="zsp-row">
+                  <span className={`zsp-tag ${a.priority === 'P0' ? 'o' : a.priority === 'P1' ? 'y' : 'n'}`}>
+                    {a.priority || '待定'}
+                  </span>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)' }}>{a.title || '未命名行动'}</span>
+                  {a.project_id ? <span className="zsp-tag n">项目</span> : null}
+                  {a.source_session_id ? <span className="zsp-tag p">会话</span> : null}
+                  <span className="mi">{a.due_date || ''}</span>
+                </div>
+              ))}
             </div>
-          )}
 
-          {/* Growth radar chart — first skill with scores */}
-          {growth.data?.skills?.[0]?.scores && (
-            <ErrorBoundary componentName="RadarChart">
-              <div className={ZS.card}>
-                <div className={ZS.sectionHeader}>
-                  <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className={ZS.body + ' font-medium text-muted-foreground'}>
-                    {t('zenskill.overview.growth', 'Growth')} — {growth.data.skills[0].skill_id}
-                  </span>
-                  <span className={ZS.micro + ' text-faint-foreground ml-auto'}>
-                    {growth.data.skills[0].level
-                      ? t(
-                          `zenskill.skillGraph.level.${growth.data.skills[0].level.toUpperCase()}`,
-                          growth.data.skills[0].level,
-                        )
-                      : ''}
-                  </span>
-                </div>
-                <div className="flex justify-center">
-                  <RadarChart scores={filterScores(growth.data.skills[0].scores)} size={180} />
-                </div>
+            {/* 今日习惯 */}
+            <div className="zsp-card" style={{ gridColumn: 'span 5' }}>
+              <div className="zsp-ch">
+                <h3>今日习惯</h3>
+                <span>{habitSummary.filter((h) => h.total > 0 && h.done === h.total).length} / {habitRows.length} 已完成</span>
               </div>
-            </ErrorBoundary>
-          )}
-
-          {/* Achievements + Insights 两栏布局 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Achievements */}
-            {achievements.data && (achievements.data.badges?.length ?? 0) > 0 && (
-              <div className={ZS.card}>
-                <div className={ZS.sectionHeader}>
-                  <span className={ZS.body + ' font-medium text-muted-foreground'}>
-                    {t('zenskill.overview.achievements', 'Achievements')} ({achievements.data.badges!.length}/{(achievements.data.badges?.length ?? 0) + (achievements.data.locked?.length ?? 0)})
-                  </span>
-                  {achievements.data.completion_rate != null && (
-                    <span className={ZS.micro + ' text-faint-foreground ml-auto'}>
-                      {Math.round(achievements.data.completion_rate * 100)}%
-                    </span>
-                  )}
+              {habitRows.length === 0 ? (
+                <div className="zsp-empty">还没有习惯记录</div>
+              ) : habitSummary.slice(0, 5).map((h, i) => {
+                const pct = h.total ? Math.round((h.done / h.total) * 100) : 0
+                return (
+                  <div key={`${h.name}-${i}`} className="zsp-row" style={{ alignItems: 'flex-start', padding: '6px 0' }}>
+                    <span className={`zsp-tag ${pct === 100 ? 'g' : pct > 0 ? 'y' : 'n'}`}>{pct === 100 ? '✓' : pct > 0 ? '进行中' : '待打卡'}</span>
+                    <span className="tx" style={{ whiteSpace: 'normal', color: 'var(--zsp-ink)', fontSize: 11.5 }}>{h.name}</span>
+                    <span className="mi">{pct}%</span>
+                  </div>
+                )
+              })}
+              {habitRows.length > 0 && (
+                <div className="zsp-pb" style={{ marginTop: 10 }}>
+                  <i style={{ width: `${habitSummary.length ? Math.round(habitSummary.reduce((a, h) => a + (h.total ? h.done / h.total : 0), 0) / habitSummary.length * 100) : 0}%`, background: 'var(--zsp-g)' }} />
                 </div>
-                <div className="flex flex-wrap gap-1">
-                  {achievements.data.badges!.slice(0, 8).map((b) => (
-                    <span key={b.id} className="text-xs px-1.5 py-0.5 rounded bg-accent/10 text-accent inline-flex items-center gap-1"
-                      title={b.detail}>
-                      {b.icon || '🏅'} {b.title || b.name}
+              )}
+            </div>
+
+            {/* 各域一行 */}
+            <div className="zsp-card zsp-card--tight" style={{ gridColumn: 'span 4' }}>
+              <div className="zsp-ch"><h3>各域一行</h3><span>点行跳转</span></div>
+              <button type="button" className="zsp-row" style={{ width: '100%', textAlign: 'left', borderBottom: '1px solid var(--zsp-line2)', background: 'none' }} onClick={() => navigate('zenskill/skill-graph' as Route)}>
+                <span className="zsp-dot" style={{ background: 'var(--zsp-p)' }} />
+                <span className="tx">技能 <b>{skillTotal ?? '—'}</b> · 分类 {skillCategories.length}</span>
+                <span className="mi">→</span>
+              </button>
+              <button type="button" className="zsp-row" style={{ width: '100%', textAlign: 'left', borderBottom: '1px solid var(--zsp-line2)', background: 'none' }} onClick={() => navigate('zenskill/skill-market' as Route)}>
+                <span className="zsp-dot" style={{ background: 'var(--zsp-b)' }} />
+                <span className="tx">会话 <b>{dashboard.data?.today_sessions ?? '—'}</b> · 今日</span>
+                <span className="mi">→</span>
+              </button>
+              <button type="button" className="zsp-row" style={{ width: '100%', textAlign: 'left', borderBottom: '1px solid var(--zsp-line2)', background: 'none' }} onClick={() => navigate('zenskill/profile' as Route)}>
+                <span className="zsp-dot" style={{ background: 'var(--zsp-g)' }} />
+                <span className="tx">陪伴 <b>{dashboard.data?.companion_days ?? '—'}</b> 天</span>
+                <span className="mi">→</span>
+              </button>
+              <button type="button" className="zsp-row" style={{ width: '100%', textAlign: 'left', borderBottom: 'none', background: 'none' }} onClick={() => setMatrixOpen(true)}>
+                <span className="zsp-dot" style={{ background: 'var(--zsp-y)' }} />
+                <span className="tx">能力矩阵 <b>{ZS_CAPABILITY_SUMMARY.total}</b> 项 · 现有 {ZS_CAPABILITY_SUMMARY.existing}</span>
+                <span className="mi">查看</span>
+              </button>
+            </div>
+
+            {/* 洞察摘要 */}
+            <div className="zsp-card zsp-card--tight" style={{ gridColumn: 'span 8' }}>
+              <div className="zsp-ch">
+                <h3>洞察摘要</h3>
+                <span>
+                  <button type="button" className="zsp-link" onClick={() => navigate('zenskill/insights' as Route)}>
+                    {insightTotal} 条待处理 →
+                  </button>
+                </span>
+              </div>
+              {openInsights.length === 0 ? (
+                <div className="zsp-empty">洞察都处理完了</div>
+              ) : openInsights.slice(0, 3).map((it, i) => (
+                <div key={`${it.title}-${i}`} className="zsp-row">
+                  <span className={`zsp-tag ${it.level === 'high' ? 'o' : it.level === 'medium' ? 'y' : 'n'}`}>
+                    {it.level === 'high' ? '高' : it.level === 'medium' ? '中' : '低'}
+                  </span>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)', cursor: 'pointer' }} onClick={() => navigate('zenskill/insights' as Route)}>
+                    {it.title || it.content || '未命名洞察'}
+                  </span>
+                  <span className="mi">{it.type || 'info'}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* 技能分类（对应原型最近会话位） */}
+            <div className="zsp-card zsp-card--tight" style={{ gridColumn: 'span 7' }}>
+              <div className="zsp-ch">
+                <h3>技能分类</h3>
+                <span>
+                  <button type="button" className="zsp-link" onClick={() => navigate('zenskill/skill-market' as Route)}>技能市场 →</button>
+                </span>
+              </div>
+              {skillCategories.length === 0 ? (
+                <div className="zsp-empty">暂无技能分类数据</div>
+              ) : (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {skillCategories.map((cat) => (
+                    <span key={cat.name} className="zsp-chip" style={{ cursor: 'default' }}>
+                      {cat.name} <b style={{ marginLeft: 4 }}>{cat.count}</b>
                     </span>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* Proactive insights */}
-            {insights.data && (insights.data.items?.length ?? 0) > 0 && (
-              <ErrorBoundary componentName="InsightsPanel">
-                <div className={ZS.card}>
-                  <InsightsPanel
-                    insights={insights.data.items!.map(item => ({
-                      type: item.type || 'info',
-                      title: item.title || '',
-                      content: item.content || '',
-                      level: item.level || 'low',
-                      id: item.title,
-                    }))}
-                    maxItems={5}
-                    variant="compact"
-                    showHeader={false}
-                  />
+            {/* 成长与成就 */}
+            <div className="zsp-card zsp-card--tight" style={{ gridColumn: 'span 5' }}>
+              <div className="zsp-ch">
+                <h3>成长与成就</h3>
+                <span>{badges.length} 枚徽章</span>
+              </div>
+              {(growth.data?.skills ?? []).slice(0, 2).map((sk) => (
+                <div key={sk.skill_id} className="zsp-row" style={{ padding: '5px 0' }}>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)' }}>{sk.skill_id}</span>
+                  <span className="mi">{sk.level || '—'} · 使用 {sk.usage_count ?? 0}</span>
                 </div>
-              </ErrorBoundary>
-            )}
+              ))}
+              {badges.length > 0 ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+                  {badges.slice(0, 6).map((b) => (
+                    <span key={b.id} className="zsp-tag p" title={b.detail}>{b.icon || '🏅'} {b.title || b.name}</span>
+                  ))}
+                </div>
+              ) : (
+                <div className="zsp-note" style={{ marginTop: 6 }}>暂无徽章记录</div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <Dialog open={matrixOpen} onOpenChange={setMatrixOpen}>

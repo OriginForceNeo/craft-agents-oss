@@ -9,6 +9,11 @@
  */
 
 [data-zs-shell="sidebar"] {
+  /* 原型 .side：220px 白色卡片，外留 6px 壳层 inset、左右圆角 14/10、描边阴影 */
+  background: var(--background, #fff);
+  border-radius: 14px 10px 10px 14px;
+  box-shadow: 0 0 0 1px rgba(28, 32, 38, 0.07), 0 6px 18px rgba(20, 22, 28, 0.05);
+  overflow: hidden;
   --zs-p: #5b4fc4;
   --zs-solid: #5b4fc4;
   --zs-solid-light: #7a6fe0;

@@ -41,9 +41,6 @@ import { CalendarPanel, type CalendarScope } from '../panels/CalendarPanel'
 import { ProjectsPanel } from '../panels/ProjectsPanel'
 import { IncubatingPanel } from '../panels/IncubatingPanel'
 import { ClarifyModal, type ClarifyResultType } from '../panels/ClarifyModal'
-import { ReviewBar } from '../panels/ReviewBar'
-// ★ ZenSkill 特有件（ardot 导出投影）：双读数分账条 —— 能量是燃料，注意力是闸门
-import { DualReadoutBar } from '../generated'
 import { ErrorBoundary } from '../panels/ErrorBoundary'
 import { ProgressionBar } from '../panels/ProgressionBar'
 import type {
@@ -141,7 +138,7 @@ function TabSkeleton({ rows }: { rows: number }) {
 
 export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
   const { t } = useTranslation()
-  const validTabs: GtdTab[] = ['inbox','actions','calendar','projects','incubating']; const [activeTab, setActiveTab] = useState<GtdTab>(validTabs.includes(initialTab as GtdTab) ? (initialTab as GtdTab) : 'inbox')
+  const validTabs: GtdTab[] = ['inbox','actions','calendar','projects','incubating']; const [activeTab, setActiveTab] = useState<GtdTab>(validTabs.includes(initialTab as GtdTab) ? (initialTab as GtdTab) : 'actions')
   const [actionStatus, setActionStatus] = useState<ActionStatusFilter>('pending')
   const [calendarScope, setCalendarScope] = useState<CalendarScope>('month')
   const [monthCursor, setMonthCursor] = useState(() => {
@@ -151,6 +148,9 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
   const [selectedDate, setSelectedDate] = useState(localTodayIso)
   const [suggestActive, setSuggestActive] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<'board' | 'list' | 'detail'>('board')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'next' | 'done'>('all')
+  const [quickCapture, setQuickCapture] = useState('')
   /** B01: inbox item currently open in the ClarifyModal (null = closed) */
   const [clarifyItem, setClarifyItem] = useState<GtdItem | null>(null)
 
@@ -161,6 +161,8 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
   const dueActions = useMcpTool<ActionData>(workspaceId, sourceSlug, 'action_list', { status: 'pending', limit: 100 })
   // B06: suggested next actions (top of the pending view)
   const nextActions = useMcpTool<ActionData>(workspaceId, sourceSlug, 'action_list', { status: 'next', limit: 3 })
+  const allNextActions = useMcpTool<ActionData>(workspaceId, sourceSlug, 'action_list', { status: 'next', limit: 100 })
+  const doneActions = useMcpTool<ActionData>(workspaceId, sourceSlug, 'action_list', { status: 'done', limit: 100 })
   const calendarToday = useMcpTool<CalendarListData>(workspaceId, sourceSlug, 'calendar_list', { scope: 'today' })
   // B13: week-scope feed for the ActionsPanel scheduled-state icons (today alone
   // would miss actions scheduled later in the week); failure is non-fatal
@@ -498,13 +500,50 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
       ` 帮我规划下一步。`
   }, [todayIso])
 
+  const pendingItems = (dueActions.data?.items ?? actions.data?.items ?? []).filter((a) => (a?.status ?? 'pending') === 'pending')
+  const nextItems = allNextActions.data?.items ?? nextActions.data?.items ?? []
+  const doneItems = doneActions.data?.items ?? []
+  const dueTodayCount = pendingItems.filter((a) => a?.due_date === todayIso).length
+  const inboxPendingCount = dailyReview.data?.inbox?.pending ?? inbox.data?.items?.filter((i) => i?.status === 'unprocessed').length ?? 0
+  const attentionAvailable = typeof attentionStatus.data?.status?.available_minutes === 'number' ? attentionStatus.data.status.available_minutes : null
+  const attentionPct = attentionRemaining !== null && attentionAvailable ? Math.max(0, Math.min(100, Math.round((attentionRemaining / Math.max(attentionAvailable, 1)) * 100))) : null
+  const columns: { key: 'pending' | 'next' | 'done'; label: string; items: GtdAction[] }[] = [
+    { key: 'pending', label: '待办', items: pendingItems },
+    { key: 'next', label: '下一步', items: nextItems },
+    { key: 'done', label: '已完成', items: doneItems },
+  ]
+  const visibleColumns = statusFilter === 'all' ? columns : columns.filter((c) => c.key === statusFilter)
+
+  const renderTaskCard = (a: GtdAction, i: number) => (
+    <div key={a.id ?? `${a.title}-${i}`} className="zsp-card" style={{ padding: 10, marginBottom: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
+        <span className={`zsp-tag ${a.priority === 'P0' ? 'o' : a.priority === 'P1' ? 'y' : 'n'}`}>{a.priority || '待定'}</span>
+        {a.due_date && a.due_date < todayIso && <span className="zsp-tag o">逾期</span>}
+        {a.due_date && a.due_date === todayIso && <span className="zsp-tag y">今日</span>}
+        <span style={{ flex: 1 }} />
+        <span className="zsp-note">{a.due_date || ''}</span>
+      </div>
+      <div style={{ fontSize: 12, lineHeight: 1.55, color: 'var(--zsp-ink)', marginBottom: 6 }}>{a.title || '未命名行动'}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {a.status !== 'done' && (
+          <button type="button" className="zsp-btn pri sm" disabled={!workspaceId || busyId !== null} onClick={() => runTool('action_done', { action_id: a.id })}>完成</button>
+        )}
+        {a.status === 'pending' && (
+          <button type="button" className="zsp-btn ghost sm" disabled={!workspaceId || busyId !== null} onClick={() => runTool('action_mark_next', { action_id: a.id })}>设为下一步</button>
+        )}
+        {a.status !== 'done' && (
+          <button type="button" className="zsp-btn ghost sm" disabled={!workspaceId || busyId !== null} onClick={() => scheduleAction({ actionId: a.id, title: a.title, date: todayIso })}>排今日</button>
+        )}
+      </div>
+    </div>
+  )
+
   return (
-    <div className="flex flex-col h-full">
-      {/* Page header（B0：走基元，42px 标题条 + 30px 副标题条） */}
+    <div data-zs-page="gtd" className="flex flex-col h-full">
       <PageHeader
         icon={Zap}
-        title={t('zenskill.gtd.title')}
-        subtitle={t('zenskill.gtd.subtitle')}
+        title={t('zenskill.gtd.title', '行动')}
+        subtitle={reviewMessage || t('zenskill.gtd.subtitle', '把收件箱清成下一步，今天只做该做的')}
         actions={
           <>
             {busy && (
@@ -512,6 +551,15 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
                 <div className="h-full w-1/2 bg-accent/50 animate-pulse" />
               </div>
             )}
+            <select
+              className="zsp-input"
+              style={{ height: 26, fontSize: 11 }}
+              value={activeTab}
+              onChange={(e) => setActiveTab(e.target.value as GtdTab)}
+              aria-label="更多视图"
+            >
+              {tabs.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+            </select>
             <PageToChatBridge
               pageName="GTD Workspace"
               workspaceId={workspaceId}
@@ -527,130 +575,158 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
       />
 
       {error && (
-        <div className="mx-5 mt-3 text-xs text-destructive bg-destructive/5 rounded p-2">{error}</div>
+        <div className="mx-4 mt-3 text-xs text-destructive bg-destructive/5 rounded p-2">{error}</div>
       )}
 
-      {/* B04+B15+B16: ReviewBar — energy ring + daily review numbers */}
-      <ReviewBar
-        energyPct={energyPct}
-        energyLevel={energyLevelLabel}
-        currentEnergy={currentEnergy}
-        maxEnergy={maxEnergy}
-        doneToday={doneToday}
-        pendingCount={pendingCount}
-        overdueCount={overdueCount}
-        message={reviewMessage}
-      />
+      {activeTab === 'actions' ? (
+        <div className="zsp-b">
+          {/* 4 KPI 卡（原型首行） */}
+          <div className="zsp-grid" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginBottom: 12 }}>
+            <div className="zsp-card">
+              <div className="zsp-kpi">
+                <span className="l">今日待办</span>
+                <span className="v">{pendingItems.length}<small>件</small></span>
+                <span className="s">今日到期 {dueTodayCount} 件</span>
+              </div>
+            </div>
+            <div className="zsp-card">
+              <div className="zsp-kpi">
+                <span className="l">下一步</span>
+                <span className="v" style={{ color: 'var(--zsp-b)' }}>{nextItems.length}<small>件</small></span>
+                <span className="s">下一步清单</span>
+              </div>
+            </div>
+            <div className="zsp-card">
+              <div className="zsp-kpi">
+                <span className="l">已完成</span>
+                <span className="v" style={{ color: 'var(--zsp-g)' }}>{doneToday || doneItems.length}<small>件</small></span>
+                <span className="s">当日复盘 {doneToday} 件</span>
+              </div>
+            </div>
+            <div className="zsp-card">
+              <div className="zsp-kpi">
+                <span className="l">逾期 · 积压</span>
+                <span className="v" style={{ color: 'var(--zsp-o)' }}>{overdueCount}<small>件</small></span>
+                <span className="s">收件箱 {inboxPendingCount} 条待整理</span>
+              </div>
+            </div>
+          </div>
 
-      {/* ★ 第十八批 B3/C3：ZenSkill 量纲分账条（设计稿「双读数分账条」）
-          —— 两种单位**不可相加**：能量是燃料，注意力是闸门。
-          能量用真数据（energy_level 的 current_energy = 点）；
-          注意力用真数据（attention_status 的 remaining_minutes = 分钟）。
-          ★ 会话侧读不到时，注意力值只是**上限**（未计近期深度占用）⇒ 标注清楚。
-          ★ 第二十二批 D 段：★ **文案不再硬编码** ⇒ 全部走 `t()` 取 locale
-          （locale 是载体，**真相源才是源**：`specs/design/copy_terminology.json`
-          的 `stateCopy.readout` 段）⇒ ★ 真相源改口径，这里会跟着改（原先是副本 ⇒ 会分叉）。
-          ★ label 也与全局读数条**统一**（「能量」/「注意力」，不再是「任务能量」/「注意力预算」）
-          ⇒ ★ 同一概念不再有两个名字。★ 「至多」改作**前缀**（与读数条 `prefix` 同形）
-          ⇒ ★ 顺带消掉「还剩」这个词（★ 不造近义键）。 */}
-      <div className="flex items-center gap-4 px-5 py-3 border-b border-border/30">
-        <DualReadoutBar
-          taskLabel={
-            currentEnergy !== null
-              ? `${t('zenskill.readout.energy')} ${currentEnergy} ${t('zenskill.unit.point')}`
-              : `${t('zenskill.readout.energy')}（${t('zenskill.unit.point')}）`
-          }
-          attentionLabel={
-            attentionRemaining !== null
-              ? `${t('zenskill.readout.attention')} · ${attentionSessionAvailable ? '' : `${t('zenskill.readout.atMost')} `}${attentionRemaining} ${t('zenskill.unit.minute')}`
-              : `${t('zenskill.readout.attention')}（${t('zenskill.unit.minute')}）`
-          }
-          footnote={
-            attentionSessionAvailable
-              ? t('zenskill.readout.unitsDisjoint')
-              : `${t('zenskill.readout.unitsDisjoint')}（${t('zenskill.readout.attentionUpperHint')}）`
-          }
-        />
-      </div>
+          {/* 能量与注意力健康条（原型双读数条） */}
+          <div className="zsp-card zsp-card--tight" style={{ marginBottom: 12 }}>
+            <div className="zsp-ch">
+              <h3>今日能量与注意力</h3>
+              <span>{energyLevelLabel ?? '—'}</span>
+            </div>
+            <div className="zsp-grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 18 }}>
+              <div>
+                <div className="zsp-row" style={{ borderBottom: 'none', padding: '2px 0' }}>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)', fontSize: 11.5 }}>能量</span>
+                  <span className="mi">{currentEnergy !== null ? `${currentEnergy} / ${maxEnergy ?? '—'} 点` : '暂无数据'}</span>
+                </div>
+                <div className="zsp-pb"><i style={{ width: `${energyPct !== null ? Math.round(Math.max(0, Math.min(1, energyPct)) * 100) : 0}%`, background: 'var(--zsp-g)' }} /></div>
+              </div>
+              <div>
+                <div className="zsp-row" style={{ borderBottom: 'none', padding: '2px 0' }}>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)', fontSize: 11.5 }}>注意力 · 剩余</span>
+                  <span className="mi">{attentionRemaining !== null ? `${attentionRemaining} 分钟${attentionSessionAvailable ? '' : '（上限）'}` : '暂无数据'}</span>
+                </div>
+                <div className="zsp-pb"><i style={{ width: `${attentionPct ?? 0}%`, background: 'var(--zsp-b)' }} /></div>
+              </div>
+            </div>
+          </div>
 
-      {/* Day 4: progression proactivity — three-mode selector controlling the
-          suggestion density of the ProgressionBar below (active = all,
-          quiet = high priority only, ritual_only = time-based rituals) */}
-      {workspaceId && (
-        <div
-          role="radiogroup"
-          aria-label={t('zenskill.progression.mode.modeLabel')}
-          className="mx-5 mt-2 flex items-center justify-end gap-1.5 shrink-0 text-sm"
-        >
-          <span className="text-muted-foreground">{t('zenskill.progression.mode.modeLabel')}</span>
-          {PROGRESSION_MODES.map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              role="radio"
-              aria-checked={progressionModeValue === mode}
-              onClick={() => setProgressionMode(mode)}
-              className={`rounded-full border px-2 py-0.5 transition-colors ${
-                progressionModeValue === mode
-                  ? 'border-accent bg-accent/10 text-accent'
-                  : 'border-border/40 text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t(modeLabelKey(mode))}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* MVP-2a: progression suggestions — one-line cards under the ReviewBar,
-          hidden entirely when the backend tool has nothing to offer */}
-      <ProgressionBar
-        workspaceId={workspaceId}
-        progressions={progressionItems}
-        mode={progressionModeValue}
-      />
-
-      {/* Tab bar */}
-      <div className="px-5 pt-2 border-b border-border/30 flex gap-1 shrink-0">
-        {tabs.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium border-b-2 -mb-px transition-colors ${
-              activeTab === key
-                ? 'border-accent text-accent'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
+          {/* 捕获框 */}
+          <form
+            className="zsp-card zsp-card--tight"
+            style={{ marginBottom: 12, display: 'flex', gap: 8, alignItems: 'center' }}
+            onSubmit={(e) => {
+              e.preventDefault()
+              const text = quickCapture.trim()
+              if (!text) return
+              capture(text)
+              setQuickCapture('')
+            }}
           >
-            <Icon className="h-3.5 w-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+            <span className="zsp-tag p">捕获</span>
+            <input
+              className="zsp-input"
+              style={{ flex: 1, height: 28 }}
+              placeholder={t('zenskill.gtd.capture.placeholder', '记一条待办，回车送到收件箱…')}
+              value={quickCapture}
+              onChange={(e) => setQuickCapture(e.target.value)}
+            />
+            <button type="submit" className="zsp-btn pri sm" disabled={!workspaceId || busyId === 'gtd_capture' || !quickCapture.trim()}>记一条</button>
+          </form>
 
-      {/* Tab content */}
-      <div className="flex-1 overflow-y-auto px-6 py-5">
-        <div className="space-y-4">
-          {activeTab === 'inbox' && (
-            inbox.loading && !inbox.data ? <TabSkeleton rows={4} /> : (
-              <InboxPanel
-                variant="full"
-                items={inbox.data?.items ?? []}
-                busyId={busyId}
-                maxItems={100}
-                onClarifyRequest={(item) => setClarifyItem(item)}
-                onArchive={(itemId) => runTool('inbox_archive', { item_id: itemId })}
-                suggestions={suggestionMap}
-                onBatchClassify={() => void batchClassify()}
-                batchClassifyDisabled={!workspaceId || busyId !== null || (inboxSuggest.data?.count ?? 0) === 0}
-                onCaptureSubmit={capture}
-                captureDisabled={!workspaceId || busyId === 'gtd_capture'}
-                capturePlaceholder={t('zenskill.gtd.capture.placeholder')}
-              />
-            )
+          {/* 状态 chips + 看板/列表切换 */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {([
+              ['all', '全部', pendingItems.length + nextItems.length + doneItems.length],
+              ['pending', '待办', pendingItems.length],
+              ['next', '下一步', nextItems.length],
+              ['done', '已完成', doneItems.length],
+            ] as const).map(([key, label, n]) => (
+              <button
+                key={key}
+                type="button"
+                className={`zsp-chip${statusFilter === key ? ' on' : ''}`}
+                onClick={() => {
+                  setStatusFilter(key)
+                  if (key !== 'all') setActionStatus(key)
+                }}
+              >
+                {label} <span style={{ opacity: 0.6, marginLeft: 3 }}>{n}</span>
+              </button>
+            ))}
+            <span style={{ flex: 1 }} />
+            <div className="zsp-seg">
+              <button type="button" className={viewMode === 'board' ? 'on' : ''} onClick={() => setViewMode('board')}>看板</button>
+              <button type="button" className={viewMode === 'list' ? 'on' : ''} onClick={() => setViewMode('list')}>列表</button>
+              <button type="button" className={viewMode === 'detail' ? 'on' : ''} onClick={() => setViewMode('detail')}>管理</button>
+            </div>
+          </div>
+
+          {progressionItems.length > 0 && (
+            <ProgressionBar workspaceId={workspaceId} progressions={progressionItems} mode={progressionModeValue} />
           )}
 
-          {activeTab === 'actions' && (
+          {viewMode === 'board' && (
+            <div className="zsp-grid" style={{ gridTemplateColumns: `repeat(${Math.max(visibleColumns.length, 1)}, minmax(0, 1fr))` }}>
+              {visibleColumns.map((col) => (
+                <div key={col.key} className="zsp-card" style={{ minHeight: 180 }}>
+                  <div className="zsp-ch">
+                    <h3>{col.label}</h3>
+                    <span>{col.items.length} 件</span>
+                  </div>
+                  {col.items.length === 0 ? (
+                    <div className="zsp-empty">这一列是空的</div>
+                  ) : col.items.slice(0, 20).map((a, i) => renderTaskCard(a, i))}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {viewMode === 'list' && (
+            <div className="zsp-card">
+              <div className="zsp-ch"><h3>行动清单</h3><span>{visibleColumns.reduce((n, c) => n + c.items.length, 0)} 件</span></div>
+              {visibleColumns.every((c) => c.items.length === 0) ? (
+                <div className="zsp-empty">当前筛选下没有行动</div>
+              ) : visibleColumns.flatMap((col) => col.items).slice(0, 60).map((a, i) => (
+                <div key={a.id ?? `${a.title}-${i}`} className="zsp-row">
+                  <span className={`zsp-tag ${a.priority === 'P0' ? 'o' : a.priority === 'P1' ? 'y' : 'n'}`}>{a.priority || '待定'}</span>
+                  <span className="tx" style={{ color: a.status === 'done' ? 'var(--zsp-faint)' : 'var(--zsp-ink)', textDecoration: a.status === 'done' ? 'line-through' : 'none' }}>{a.title || '未命名行动'}</span>
+                  <span className="zsp-tag n">{a.status === 'done' ? '已完成' : a.status === 'next' ? '下一步' : '待办'}</span>
+                  <span className="mi">{a.due_date || ''}</span>
+                  {a.status !== 'done' && (
+                    <button type="button" className="zsp-btn ghost sm" disabled={!workspaceId || busyId !== null} onClick={() => runTool('action_done', { action_id: a.id })}>完成</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {viewMode === 'detail' && (
             actions.loading && !actions.data ? <TabSkeleton rows={4} /> : (
               <ActionsPanel
                 variant="full"
@@ -679,76 +755,99 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
               />
             )
           )}
-
-          {activeTab === 'calendar' && (
-            (calendarScope === 'today'
-              ? calendarToday.loading && !calendarToday.data
-              : calendarMonth.loading && !calendarMonth.data) ? <TabSkeleton rows={6} /> : (
-              <CalendarPanel
-                variant="full"
-                events={calendarToday.data?.events ?? []}
-                count={calendarCount}
-                scope={calendarScope}
-                onScopeChange={setCalendarScope}
-                scopeLabels={{
-                  month: t('zenskill.gtd.calendar.scope.month'),
-                  today: t('zenskill.gtd.calendar.scope.today'),
-                  week: t('zenskill.gtd.calendar.scope.week'),
-                }}
-                monthData={monthData}
-                monthYear={monthCursor}
-                onPrevMonth={prevMonth}
-                onNextMonth={nextMonth}
-                selectedDate={selectedDate}
-                onSelectDate={setSelectedDate}
-                dayEvents={dayEvents}
-                dayActions={dayActions}
-                onAddEvent={addEvent}
-                addEventDisabled={!workspaceId || busyId === 'calendar_add'}
-                onDeleteEvent={deleteEvent}
-                onUpdateEvent={updateEvent}
-                updateEventDisabled={!workspaceId || busyId === 'calendar_update'}
-                suggestions={suggestions}
-                suggestActive={suggestActive}
-                suggestLoading={suggest.loading}
-                onToggleSuggest={() => setSuggestActive((v) => !v)}
-                busyId={busyId}
-              />
-            )
-          )}
-
-          {activeTab === 'projects' && (
-            projects.loading && !projects.data ? <TabSkeleton rows={3} /> : (
-              <ProjectsPanel
-                variant="full"
-                projects={projects.data?.items ?? []}
-                busyId={busyId}
-                maxItems={100}
-                onDone={(projectId) => runTool('project_done', { project_id: projectId })}
-                onAddProject={({ name, outcome }) => runTool('project_add', outcome ? { name, outcome } : { name })}
-                addProjectDisabled={!workspaceId || busyId === 'project_add'}
-                onEditProject={editProject}
-                editProjectDisabled={!workspaceId || busyId === 'project_update'}
-                workspaceId={workspaceId}
-                sourceSlug={sourceSlug}
-              />
-            )
-          )}
-
-          {activeTab === 'incubating' && (
-            <ErrorBoundary componentName="IncubatingPanel">
-              <IncubatingPanel
-                variant="full"
-                workspaceId={workspaceId}
-                sourceSlug={sourceSlug}
-                busyId={busyId}
-                onPromote={(itemId) => runTool('incubating_promote', { item_id: itemId })}
-                onBatchPromote={(itemIds) => void batchPromoteIncubating(itemIds)}
-              />
-            </ErrorBoundary>
-          )}
         </div>
-      </div>
+      ) : (
+        <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="space-y-4">
+            {activeTab === 'inbox' && (
+              inbox.loading && !inbox.data ? <TabSkeleton rows={4} /> : (
+                <InboxPanel
+                  variant="full"
+                  items={inbox.data?.items ?? []}
+                  busyId={busyId}
+                  maxItems={100}
+                  onClarifyRequest={(item) => setClarifyItem(item)}
+                  onArchive={(itemId) => runTool('inbox_archive', { item_id: itemId })}
+                  suggestions={suggestionMap}
+                  onBatchClassify={() => void batchClassify()}
+                  batchClassifyDisabled={!workspaceId || busyId !== null || (inboxSuggest.data?.count ?? 0) === 0}
+                  onCaptureSubmit={capture}
+                  captureDisabled={!workspaceId || busyId === 'gtd_capture'}
+                  capturePlaceholder={t('zenskill.gtd.capture.placeholder')}
+                />
+              )
+            )}
+
+            {activeTab === 'calendar' && (
+              (calendarScope === 'today'
+                ? calendarToday.loading && !calendarToday.data
+                : calendarMonth.loading && !calendarMonth.data) ? <TabSkeleton rows={6} /> : (
+                <CalendarPanel
+                  variant="full"
+                  events={calendarToday.data?.events ?? []}
+                  count={calendarCount}
+                  scope={calendarScope}
+                  onScopeChange={setCalendarScope}
+                  scopeLabels={{
+                    month: t('zenskill.gtd.calendar.scope.month'),
+                    today: t('zenskill.gtd.calendar.scope.today'),
+                    week: t('zenskill.gtd.calendar.scope.week'),
+                  }}
+                  monthData={monthData}
+                  monthYear={monthCursor}
+                  onPrevMonth={prevMonth}
+                  onNextMonth={nextMonth}
+                  selectedDate={selectedDate}
+                  onSelectDate={setSelectedDate}
+                  dayEvents={dayEvents}
+                  dayActions={dayActions}
+                  onAddEvent={addEvent}
+                  addEventDisabled={!workspaceId || busyId === 'calendar_add'}
+                  onDeleteEvent={deleteEvent}
+                  onUpdateEvent={updateEvent}
+                  updateEventDisabled={!workspaceId || busyId === 'calendar_update'}
+                  suggestions={suggestions}
+                  suggestActive={suggestActive}
+                  suggestLoading={suggest.loading}
+                  onToggleSuggest={() => setSuggestActive((v) => !v)}
+                  busyId={busyId}
+                />
+              )
+            )}
+
+            {activeTab === 'projects' && (
+              projects.loading && !projects.data ? <TabSkeleton rows={3} /> : (
+                <ProjectsPanel
+                  variant="full"
+                  projects={projects.data?.items ?? []}
+                  busyId={busyId}
+                  maxItems={100}
+                  onDone={(projectId) => runTool('project_done', { project_id: projectId })}
+                  onAddProject={({ name, outcome }) => runTool('project_add', outcome ? { name, outcome } : { name })}
+                  addProjectDisabled={!workspaceId || busyId === 'project_add'}
+                  onEditProject={editProject}
+                  editProjectDisabled={!workspaceId || busyId === 'project_update'}
+                  workspaceId={workspaceId}
+                  sourceSlug={sourceSlug}
+                />
+              )
+            )}
+
+            {activeTab === 'incubating' && (
+              <ErrorBoundary componentName="IncubatingPanel">
+                <IncubatingPanel
+                  variant="full"
+                  workspaceId={workspaceId}
+                  sourceSlug={sourceSlug}
+                  busyId={busyId}
+                  onPromote={(itemId) => runTool('incubating_promote', { item_id: itemId })}
+                  onBatchPromote={(itemIds) => void batchPromoteIncubating(itemIds)}
+                />
+              </ErrorBoundary>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* B01: two-step inbox clarify modal */}
       <ClarifyModal

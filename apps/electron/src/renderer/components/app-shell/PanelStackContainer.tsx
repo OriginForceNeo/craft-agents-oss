@@ -196,7 +196,7 @@ export function PanelStackContainer({
       <motion.div
         className="flex h-full"
         initial={false}
-        animate={{ paddingLeft: !hasSidebar ? PANEL_EDGE_INSET : 0 }}
+        animate={{ paddingLeft: PANEL_EDGE_INSET }}
         transition={transition}
         style={{ gap: PANEL_GAP, flexGrow: 1, minWidth: 0 }}
       >

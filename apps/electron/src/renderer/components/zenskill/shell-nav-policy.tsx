@@ -121,7 +121,7 @@ export interface ShellNavPolicyEnv {
 }
 
 const PROJECT_ITEM_PREFIX = 'nav:projects:'
-const MAX_SESSIONS_PER_PROJECT = 5
+const MAX_SESSIONS_PER_PROJECT = 3
 const UNGROUPED_ID = 'nav:zenskill:ungrouped'
 
 /** 紧凑相对时间（Sidebar 会话行右侧尾巴）：刚刚 / Nm / Nh / Nd / M/D。 */
@@ -418,7 +418,19 @@ export function applyShellNavPolicy(links: SidebarItem[], env: ShellNavPolicyEnv
         onClick: () => env.onAutoAlign?.(suggestions),
       })
     }
-    unKids.push(...unassigned.map((s) => sessionItem(s)))
+    const shownUnassigned = unassigned.slice(0, MAX_SESSIONS_PER_PROJECT)
+    unKids.push(...shownUnassigned.map((s) => sessionItem(s)))
+    const restUnassigned = unassigned.length - shownUnassigned.length
+    if (restUnassigned > 0) {
+      // 与原型项目树一致：超出上限只给「更多 N 段…」，不再把全部会话铺满侧栏。
+      unKids.push({
+        id: `${UNGROUPED_ID}:more`,
+        title: env.t('zenskill.shell.moreSessions').replace('{{n}}', String(restUnassigned)),
+        icon: MoreHorizontal,
+        variant: 'ghost',
+        onClick: take('nav:allSessions')?.onClick ?? (() => env.toggleExpanded(UNGROUPED_ID)),
+      })
+    }
     projectItemsWithSessions.push({
       id: UNGROUPED_ID,
       title: env.t('zenskill.shell.ungrouped'),
