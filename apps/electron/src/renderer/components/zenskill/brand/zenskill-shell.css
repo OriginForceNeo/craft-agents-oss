@@ -10,6 +10,10 @@
 
 [data-zs-shell="sidebar"] {
   --zs-p: #5b4fc4;
+  --zs-solid: #5b4fc4;
+  --zs-solid-light: #7a6fe0;
+  --zs-solid-hover: #5347b5;
+  --zs-solid-active: #4a3fa8;
   --zs-psoft: #edecfd;
   --zs-ink: #3d434b;
   --zs-faint: #8d939c;
@@ -102,7 +106,7 @@
   height: 22px;
   border-radius: 7px;
   font-size: 12px;
-  background: linear-gradient(150deg, #5b4fc4, #7a6fe0);
+  background: linear-gradient(150deg, var(--zs-solid), var(--zs-solid-light));
 }
 
 [data-zs-shell="sidebar"] .zs-brand-name {
@@ -118,17 +122,17 @@
   height: 32px;
   border-radius: 9px;
   font-size: 12.5px;
-  background: #5b4fc4;
+  background: var(--zs-solid);
   color: #fff;
 }
 
 [data-zs-shell="sidebar"] .zs-newbtn:hover {
-  background: #5347b5;
+  background: var(--zs-solid-hover);
   color: #fff;
 }
 
 [data-zs-shell="sidebar"] .zs-newbtn:active {
-  background: #4a3fa8;
+  background: var(--zs-solid-active);
 }
 
 [data-zs-shell="sidebar"] .zs-usercard {
@@ -140,7 +144,7 @@
   height: 28px;
   border-radius: 9999px;
   font-size: 10.5px;
-  background: #5b4fc4;
+  background: var(--zs-solid);
 }
 
 [data-zs-shell="sidebar"] .zs-user-name {

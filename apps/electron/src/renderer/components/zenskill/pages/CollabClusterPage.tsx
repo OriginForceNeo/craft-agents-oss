@@ -234,7 +234,7 @@ export const CollabClusterPage: React.FC<Props> = ({ workspaceId }) => {
                             })()
                           }}
                           className="rounded p-1 text-neutral hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
-                  <button type="button" title="删除"
+                  <button type="button" title={t('zenskill.readout.deleteAction')}
                           onClick={() => void remove(a.slug, a.name)}
                           className="rounded p-1 text-neutral hover:bg-muted"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
