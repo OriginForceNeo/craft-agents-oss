@@ -104,7 +104,7 @@ export function AssistantGrowthPage({ workspaceId }: Props) {
                   <h2 className="text-[13px] font-semibold text-foreground">能力五维</h2>
                   <span className="ml-auto text-caption text-neutral">来自 zenskill-core</span>
                 </div>
-                {Object.keys(scores).length > 0 ? <RadarChart scores={scores} size={220} /> : <EmptyState title="暂无能力评分" hint="完成更多回路后会出现五维数据。" />}
+                {Object.keys(scores).length > 0 ? <RadarChart scores={scores} size={180} /> : <EmptyState title="暂无能力评分" hint="完成更多回路后会出现五维数据。" />}
               </section>
             </div>
             <div>
