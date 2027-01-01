@@ -117,7 +117,7 @@ export function AssistantGrowthPage({ workspaceId }: Props) {
                 {unlocked.length + locked.length === 0 ? <EmptyState title="暂无成就数据" /> : (
                   <div className="grid grid-cols-2 gap-2">
                     {[...unlocked.map((b) => ({ b, ok: true })), ...locked.map((b) => ({ b, ok: false }))].map(({ b, ok }) => (
-                      <div key={b.id || b.name} className="rounded-[9px] border border-border p-2.5" style={ok ? undefined : { opacity: 0.72 }}>
+                      <div key={b.id || b.name} className="rounded-[10px] border border-border p-2.5" style={ok ? undefined : { opacity: 0.72 }}>
                         <div className="text-[11px] font-semibold text-foreground">{b.title || b.name || '成就'}</div>
                         <div className="text-caption text-neutral">{b.detail || (ok ? '已解锁' : '未解锁')}</div>
                       </div>
