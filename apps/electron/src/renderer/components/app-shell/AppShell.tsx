@@ -110,6 +110,7 @@ import { resolveEntityColor } from "@craft-agent/shared/colors"
 import * as storage from "@/lib/local-storage"
 import { toast } from "sonner"
 import { ZenSkillToastMount } from "@/components/zenskill/ZenSkillToastMount"
+import { ZenSkillSidebarUserCard } from "@/components/zenskill/SidebarUserCard"
 import { buildDomainNavBuckets } from "@/components/zenskill/zenskill-nav-items"
 import { applyShellNavPolicy, resolveShellNavCollapsed } from "@/components/zenskill/shell-nav-policy"
 import "@/components/zenskill/brand/zenskill-shell.css"
@@ -2929,24 +2930,12 @@ function AppShellContent({
                 {/* Agent Tree: Hierarchical list of agents */}
                 {/* Agents section removed */}
                 </div>
-                {/* 侧栏底部用户块（原型 v4.2 .side-user：圆形头像 + 姓名 + 角色 + 齿轮） */}
-                <div data-zs-foot className="shrink-0 px-2 pt-1 pb-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSettingsClick()}
-                    className="zs-usercard flex w-full items-center gap-2 px-2 py-1.5 text-left hover:bg-sidebar-hover"
-                  >
-                    <span className="zs-user-avatar grid place-items-center shrink-0 text-white font-bold">
-                      主
-                    </span>
-                    <span className="min-w-0 flex-1 leading-tight">
-                      <span className="zs-user-name block truncate font-semibold">主人</span>
-                      <span className="zs-user-role block truncate text-faint-foreground">数字总部</span>
-                    </span>
-                    <Settings className="h-3.5 w-3.5 shrink-0 text-faint-foreground" />
-                  </button>
-                  <div className="zs-companion">{t('zenskill.shell.companionDays', { n: companionDays })}</div>
-                </div>
+                {/* 侧栏底部用户块（原型 v4.2 .side-user；P0 读 user_profile 真实档案） */}
+                <ZenSkillSidebarUserCard
+                  workspaceId={activeWorkspaceId}
+                  companionDays={companionDays}
+                  onSettingsClick={() => handleSettingsClick()}
+                />
               </div>
 
             </div>

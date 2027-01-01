@@ -24,6 +24,7 @@ import { EnergyBar } from '../panels/EnergyBar'
 import { PageToChatBridge } from '../PageToChatBridge'
 import { ZS } from '../panels/tokens'
 import { ZENSKILL_SOURCE_SLUG } from '../zenskill-registry'
+import { UserProfilePage } from './UserProfilePage'
 
 interface GrowthSkill {
   skill_id: string
@@ -215,7 +216,20 @@ function TrendLine({ values, color = 'currentColor', height = 40, width = 200 }:
   )
 }
 
+/**
+ * 画像域入口（用户域 P0）：
+ *   - status（默认）→ UserProfilePage：只读/写 user_profile（user.md）的数字名片；
+ *   - goals / habits → 保留旧版目标/习惯管理，不破坏旧路由与既有能力。
+ * 旧的助手成长读数仍保留在「助手 → 成长」（AssistantGrowthPage）。
+ */
 export function ZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProps) {
+  if (initialTab === 'goals' || initialTab === 'habits') {
+    return <LegacyZenSkillProfile workspaceId={workspaceId} initialTab={initialTab} />
+  }
+  return <UserProfilePage workspaceId={workspaceId} />
+}
+
+function LegacyZenSkillProfile({ workspaceId, initialTab }: ZenSkillProfileProps) {
   const { t } = useTranslation()
 
   // Dimension labels resolve through i18n (Chinese fallback) so the legend,
