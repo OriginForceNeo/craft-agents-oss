@@ -63,6 +63,8 @@ export const ZENSKILL_VIEW_SPECS: ZenSkillViewSpec[] = [
   { slug: 'memory', hostDomain: 'skill', mode: 'page', slot: 'skill.knowledge' },
   { slug: 'profile', hostDomain: 'skill', mode: 'page', slot: 'skill.growth' },
   { slug: 'assistant', hostDomain: 'settings', mode: 'page', slot: 'settings.assistant' },
+  { slug: 'assistant-automation', hostDomain: 'settings', mode: 'page', slot: 'settings.assistantAutomation' },
+  { slug: 'assistant-growth', hostDomain: 'settings', mode: 'page', slot: 'settings.assistantGrowth' },
   { slug: 'collab-overview', hostDomain: 'skill', mode: 'page', slot: 'skill.collabOverview' },
   { slug: 'collab-cluster', hostDomain: 'skill', mode: 'page', slot: 'skill.collabCluster' },
   { slug: 'profile-plans', hostDomain: 'skill', mode: 'page', slot: 'skill.plan' },

@@ -38,7 +38,6 @@ const TYPE_LABELS: Record<string, string> = {
   success: '成功',
   bottleneck: '瓶颈',
   celebration: '庆祝',
-  milestone: '里程碑',
   anomaly: '异常',
 }
 
@@ -62,6 +61,8 @@ function itemId(item: InsightItem): string {
 
 export function ZenSkillInsights({ workspaceId }: ZenSkillInsightsProps) {
   const { t } = useTranslation()
+  const typeLabel = (type: string) =>
+    type === 'milestone' ? t('zenskill.readout.skillMilestones') : (TYPE_LABELS[type] ?? type)
   const insights = useMcpTool<InsightsData>(workspaceId, ZENSKILL_SOURCE_SLUG, 'proactive_insight', {})
 
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all')
@@ -214,7 +215,7 @@ export function ZenSkillInsights({ workspaceId }: ZenSkillInsightsProps) {
             >
               <option value="all">全部类型</option>
               {Array.from(new Set([...typeCounts.map(([t]) => t), 'warning', 'info', 'success'])).map((type) => (
-                <option key={type} value={type}>{TYPE_LABELS[type] ?? type}</option>
+                <option key={type} value={type}>{typeLabel(type)}</option>
               ))}
             </select>
           </label>
@@ -244,7 +245,7 @@ export function ZenSkillInsights({ workspaceId }: ZenSkillInsightsProps) {
                     <span className={`zsp-tag ${LEVEL_TAG[level] ?? 'n'}`}>{LEVEL_LABELS[level] ?? level}</span>
                   </div>
                   <div className="zsp-note" style={{ margin: '-2px 0 8px' }}>
-                    类型：{TYPE_LABELS[item.type || 'info'] ?? item.type ?? '提示'} · 来源：proactive_insight · {isRead ? '已读' : '待处理'}
+                    类型：{typeLabel(item.type || 'info')} · 来源：proactive_insight · {isRead ? '已读' : '待处理'}
                   </div>
                   <p style={{ margin: 0, fontSize: 12, lineHeight: 1.75, color: 'var(--zsp-sub)' }}>
                     {item.content || '（该条洞察没有正文）'}
@@ -274,7 +275,7 @@ export function ZenSkillInsights({ workspaceId }: ZenSkillInsightsProps) {
               const pct = counts.total ? Math.round((n / counts.total) * 100) : 0
               return (
                 <div key={type} className="zsp-row" style={{ padding: '5px 0', borderBottom: 'none' }}>
-                  <span className="tx" style={{ width: 60, flex: '0 0 60px' }}>{TYPE_LABELS[type] ?? type}</span>
+                  <span className="tx" style={{ width: 60, flex: '0 0 60px' }}>{typeLabel(type)}</span>
                   <div className="zsp-pb" style={{ flex: 1 }}><i style={{ width: `${pct}%` }} /></div>
                   <span className="mi">{pct}%</span>
                 </div>

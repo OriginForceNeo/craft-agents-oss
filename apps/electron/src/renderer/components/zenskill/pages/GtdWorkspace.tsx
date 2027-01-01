@@ -621,19 +621,20 @@ export function GtdWorkspace({ workspaceId, initialTab }: GtdWorkspaceProps) {
             <div className="zsp-grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 18 }}>
               <div>
                 <div className="zsp-row" style={{ borderBottom: 'none', padding: '2px 0' }}>
-                  <span className="tx" style={{ color: 'var(--zsp-ink)', fontSize: 11.5 }}>能量</span>
-                  <span className="mi">{currentEnergy !== null ? `${currentEnergy} / ${maxEnergy ?? '—'} 点` : '暂无数据'}</span>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)', fontSize: 11.5 }}>{t('zenskill.readout.energy')}</span>
+                  <span className="mi">{currentEnergy !== null ? `${currentEnergy} / ${maxEnergy ?? '—'} ${t('zenskill.unit.point')}` : '暂无数据'}</span>
                 </div>
                 <div className="zsp-pb"><i style={{ width: `${energyPct !== null ? Math.round(Math.max(0, Math.min(1, energyPct)) * 100) : 0}%`, background: 'var(--zsp-g)' }} /></div>
               </div>
               <div>
                 <div className="zsp-row" style={{ borderBottom: 'none', padding: '2px 0' }}>
-                  <span className="tx" style={{ color: 'var(--zsp-ink)', fontSize: 11.5 }}>注意力 · 剩余</span>
-                  <span className="mi">{attentionRemaining !== null ? `${attentionRemaining} 分钟${attentionSessionAvailable ? '' : '（上限）'}` : '暂无数据'}</span>
+                  <span className="tx" style={{ color: 'var(--zsp-ink)', fontSize: 11.5 }}>{t('zenskill.readout.attention')}</span>
+                  <span className="mi">{attentionRemaining !== null ? `${attentionSessionAvailable ? '' : `${t('zenskill.readout.atMost')} `}${attentionRemaining} ${t('zenskill.unit.minute')}` : '暂无数据'}</span>
                 </div>
                 <div className="zsp-pb"><i style={{ width: `${attentionPct ?? 0}%`, background: 'var(--zsp-b)' }} /></div>
               </div>
             </div>
+            <div className="zsp-note" style={{ marginTop: 8 }}>{t('zenskill.readout.unitsDisjoint')}</div>
           </div>
 
           {/* 捕获框 */}

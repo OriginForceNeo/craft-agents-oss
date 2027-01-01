@@ -297,7 +297,7 @@
   flex: 0 0 30px;
   align-items: center;
   padding: 0 16px;
-  border-bottom: 1px solid var(--zsp-line2, #eceef2);
+  border-bottom: 1px solid var(--zsp-line2);
   background: var(--zsp-card, transparent);
   overflow-x: auto;
   scrollbar-width: none;
@@ -308,7 +308,7 @@
   height: 30px;
   line-height: 30px;
   font-size: 12px;
-  color: var(--zsp-sub, var(--muted-foreground, #5a6069));
+  color: var(--zsp-sub);
   background: none;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -318,11 +318,11 @@
   user-select: none;
   transition: color 120ms ease;
 }
-.zsp-tabs button:hover { color: var(--zsp-ink, var(--foreground, #1c2026)); }
+.zsp-tabs button:hover { color: var(--zsp-ink); }
 .zsp-tabs button.on {
-  color: var(--zsp-p, var(--accent, #5b4fc4));
+  color: var(--zsp-p);
   font-weight: 600;
-  border-bottom-color: var(--zsp-p, var(--accent, #5b4fc4));
+  border-bottom-color: var(--zsp-p);
 }
 
 /* 标题栏内联页签：与页面标题同一行，不再单独占一条 30px 栏 */
