@@ -65,15 +65,15 @@ export function AssistantAutomationPage({ workspaceId }: Props) {
                 return (
                   <section key={item.habit_id || item.title} className="rounded-[14px] border border-border bg-card p-4" style={enabled ? undefined : { opacity: 0.72 }}>
                     <div className="mb-2 flex items-center gap-2">
-                      <h3 className="text-[13px] font-semibold text-foreground">{item.title || item.habit_id || '未命名习惯'}</h3>
-                      <span className={`ml-auto rounded px-1.5 py-0.5 text-[10px] ${enabled ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground'}`}>
+                      <h3 className="text-sm font-semibold text-foreground">{item.title || item.habit_id || '未命名习惯'}</h3>
+                      <span className={`ml-auto rounded px-1.5 py-0.5 text-badge ${enabled ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground'}`}>
                         {enabled ? '启用' : '已暂停'}
                       </span>
                     </div>
-                    <div className="text-[11px] leading-relaxed text-neutral">
+                    <div className="text-caption leading-relaxed text-neutral">
                       调度：{cron} · 提醒：{cfg.remind === true ? '开' : cfg.remind === false ? '关' : '—'} · 自动记录：{cfg.autoRecord === true ? '开' : cfg.autoRecord === false ? '关' : '—'}
                     </div>
-                    <div className="mt-2 rounded-[8px] bg-muted/50 px-2.5 py-2 text-[11px] text-neutral">
+                    <div className="mt-2 rounded-[8px] bg-muted/50 px-2.5 py-2 text-caption text-neutral">
                       投影 ID：{item.matcher_id || '—'}
                     </div>
                   </section>
@@ -82,7 +82,7 @@ export function AssistantAutomationPage({ workspaceId }: Props) {
             </div>
             <div className="mt-3.5 rounded-[14px] border border-border bg-card p-4">
               <div className="mb-1.5 flex items-center gap-2">
-                <h3 className="text-[13px] font-semibold text-foreground">运行记录</h3>
+                <h3 className="text-sm font-semibold text-foreground">运行记录</h3>
                 <span className="text-caption text-neutral">由原生自动化引擎维护</span>
               </div>
               <button type="button" className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground hover:bg-muted" onClick={() => navigate('automations' as Route)}>

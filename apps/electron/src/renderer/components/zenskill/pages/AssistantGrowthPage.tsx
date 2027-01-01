@@ -77,14 +77,14 @@ export function AssistantGrowthPage({ workspaceId }: Props) {
             <div>
               <section className="mb-3.5 rounded-[14px] border border-border bg-card p-4">
                 <div className="mb-2 flex items-center gap-2">
-                  <h2 className="text-[13px] font-semibold text-foreground">境界</h2>
+                  <h2 className="text-sm font-semibold text-foreground">境界</h2>
                   <span className="ml-auto text-caption text-neutral">累计交互 {interactions} 次</span>
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-xl font-semibold text-foreground">{levelLabel(level)}</span>
                   <span className="text-neutral">→</span>
                   <span className="text-sm text-neutral">{nextLevel(level)}</span>
-                  <span className="ml-auto text-[13px] font-semibold text-accent">{Math.round(progress)}%</span>
+                  <span className="ml-auto text-sm font-semibold text-accent">{Math.round(progress)}%</span>
                 </div>
                 <div className="my-2.5 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-accent" style={{ width: `${progress}%` }} /></div>
                 <div className="text-caption text-neutral">熟练度与交互共同推进境界；完成一轮回路 +1 次有效交互。</div>
@@ -101,7 +101,7 @@ export function AssistantGrowthPage({ workspaceId }: Props) {
               </section>
               <section className="rounded-[14px] border border-border bg-card p-4">
                 <div className="mb-2 flex items-center gap-2">
-                  <h2 className="text-[13px] font-semibold text-foreground">能力五维</h2>
+                  <h2 className="text-sm font-semibold text-foreground">能力五维</h2>
                   <span className="ml-auto text-caption text-neutral">来自 zenskill-core</span>
                 </div>
                 {Object.keys(scores).length > 0 ? <RadarChart scores={scores} size={180} /> : <EmptyState title="暂无能力评分" hint="完成更多回路后会出现五维数据。" />}
@@ -111,14 +111,14 @@ export function AssistantGrowthPage({ workspaceId }: Props) {
               <section className="mb-3.5 rounded-[14px] border border-border bg-card p-4">
                 <div className="mb-2 flex items-center gap-2">
                   <Trophy className="h-4 w-4 text-accent" />
-                  <h2 className="text-[13px] font-semibold text-foreground">成就</h2>
+                  <h2 className="text-sm font-semibold text-foreground">成就</h2>
                   <span className="ml-auto text-caption text-neutral">{unlocked.length} / {unlocked.length + locked.length}</span>
                 </div>
                 {unlocked.length + locked.length === 0 ? <EmptyState title="暂无成就数据" /> : (
                   <div className="grid grid-cols-2 gap-2">
                     {[...unlocked.map((b) => ({ b, ok: true })), ...locked.map((b) => ({ b, ok: false }))].map(({ b, ok }) => (
                       <div key={b.id || b.name} className="rounded-[10px] border border-border p-2.5" style={ok ? undefined : { opacity: 0.72 }}>
-                        <div className="text-[11px] font-semibold text-foreground">{b.title || b.name || '成就'}</div>
+                        <div className="text-caption font-semibold text-foreground">{b.title || b.name || '成就'}</div>
                         <div className="text-caption text-neutral">{b.detail || (ok ? '已解锁' : '未解锁')}</div>
                       </div>
                     ))}
@@ -127,10 +127,10 @@ export function AssistantGrowthPage({ workspaceId }: Props) {
               </section>
               <section className="rounded-[14px] border border-border bg-card p-4">
                 <div className="mb-2 flex items-center gap-2">
-                  <h2 className="text-[13px] font-semibold text-foreground">成长说明</h2>
+                  <h2 className="text-sm font-semibold text-foreground">成长说明</h2>
                   <span className="ml-auto text-caption text-neutral">阈值由后端结算</span>
                 </div>
-                <div className="text-[11px] leading-relaxed text-neutral">境界、能力和成就由成长结算产生；本页只读展示，不在前端改写数值。</div>
+                <div className="text-caption leading-relaxed text-neutral">境界、能力和成就由成长结算产生；本页只读展示，不在前端改写数值。</div>
               </section>
             </div>
           </div>
