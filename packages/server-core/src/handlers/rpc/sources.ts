@@ -346,7 +346,7 @@ export function registerSourcesHandlers(server: RpcServer, deps: HandlerDeps): v
       }
 
       // Broadcast change event for ZenSkill write tools (see zenskill-broadcast.ts).
-      await broadcastZenSkillWriteToolChange({ server, sessionManager: deps.sessionManager, workspaceId, sourceSlug, toolName, result })
+      await broadcastZenSkillWriteToolChange({ server, sessionManager: deps.sessionManager, workspaceId, sourceSlug, toolName, args, result })
 
       return { success: true, result }
     } catch (error) {

@@ -14,19 +14,36 @@ const WRITE_TOOL_PREFIXES = ['gtd_', 'inbox_', 'action_', 'project_', 'incubatin
 const WRITE_TOOLS_EXACT = ['memory_remember', 'goal_set', 'habit_check', 'skill_install', 'skill_uninstall']
 const READ_TOOLS = ['gtd_inbox_list', 'gtd_review', 'action_list', 'project_list', 'incubating_list']
 
+/**
+ * Whether a `callMcpTool` invocation must emit `zenskill:changed`.
+ * `user_profile` is a read/write mixed tool: only update/set are writes;
+ * `get` must stay silent or `useMcpTool` would refresh → get in a loop.
+ */
+export function isZenSkillWriteToolCall(
+  toolName: string,
+  args?: Record<string, unknown>,
+): boolean {
+  if (toolName === 'user_profile') {
+    const action = typeof args?.action === 'string' ? args.action.trim().toLowerCase() : ''
+    return action === 'update' || action === 'set'
+  }
+  return (
+    !READ_TOOLS.includes(toolName) &&
+    (WRITE_TOOLS_EXACT.includes(toolName) || WRITE_TOOL_PREFIXES.some((p) => toolName.startsWith(p)))
+  )
+}
+
 export async function broadcastZenSkillWriteToolChange(args: {
   server: RpcServer
   sessionManager: Pick<ISessionManager, 'emitZenSkillChanged'>
   workspaceId: string
   sourceSlug: string
   toolName: string
+  args?: Record<string, unknown>
   result: unknown
 }): Promise<void> {
-  const { server, sessionManager, workspaceId, sourceSlug, toolName, result } = args
-  const isWriteTool = (n: string) =>
-    !READ_TOOLS.includes(n) &&
-    (WRITE_TOOLS_EXACT.includes(n) || WRITE_TOOL_PREFIXES.some((p) => n.startsWith(p)))
-  if (!isWriteTool(toolName)) return
+  const { server, sessionManager, workspaceId, sourceSlug, toolName, args: toolArgs, result } = args
+  if (!isZenSkillWriteToolCall(toolName, toolArgs)) return
   // Achievement unlocks ride in the event payload so automation rules
   // and webhooks can react (action_done/habit_check return them).
   const payload: Record<string, unknown> = { type: toolName, sourceSlug }
