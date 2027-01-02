@@ -9,24 +9,22 @@ import { Repeat, Play } from 'lucide-react'
 import { PageHeader } from '../ui/PageHeader'
 import { DomainTabs } from '../ui/DomainTabs'
 import { EmptyState } from '../ui/EmptyState'
-import { useMcpTool, extractMcpJson } from '@/hooks/zenskill/useMcpTool'
+import { useMcpTool } from '@/hooks/zenskill/useMcpTool'
 import { ZENSKILL_SOURCE_SLUG } from '../zenskill-registry'
+import { selectAutomationProjection, type AutomationHabitLike } from '../assistant-counts'
 import { navigate, type Route } from '@/lib/navigate'
 
-interface AutomItem {
-  habit_id?: string
-  title?: string
-  automation?: Record<string, unknown>
-  matcher_id?: string
-}
-interface AutomData { ok?: boolean; items?: AutomItem[]; message?: string }
+interface AutomData { ok?: boolean; items?: AutomationHabitLike[]; message?: string }
 interface Props { workspaceId?: string }
 
 export function AssistantAutomationPage({ workspaceId }: Props) {
+  // useMcpTool 已把 MCP content 解析成引擎载荷，直接用；不要再 extractMcpJson
+  // 二次提取（解析后对象无传输层 success，会被判定为 null 而恒显空态）。
   const autom = useMcpTool<AutomData>(workspaceId, ZENSKILL_SOURCE_SLUG, 'habit_automation', { action: 'list' })
-  const data = useMemo(() => extractMcpJson(autom.data) as AutomData | null, [autom.data])
-  const items = useMemo(() => (data?.items ?? []).filter((i) => Object.keys(i.automation ?? {}).length > 0), [data])
-  const enabledCount = items.filter((i) => i.automation?.enabled !== false).length
+  const { items, enabledCount } = useMemo(
+    () => selectAutomationProjection(autom.data),
+    [autom.data],
+  )
   const loading = autom.loading && !autom.data
 
   return (
@@ -43,7 +41,7 @@ export function AssistantAutomationPage({ workspaceId }: Props) {
         ]} />}
       />
       <div className="flex-1 overflow-y-auto px-6 py-5">
-        {autom.error && !data ? (
+        {autom.error && !autom.data ? (
           <EmptyState title="读不到自动化配置" hint={autom.error} action={
             <button type="button" className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground hover:bg-muted" onClick={() => autom.refresh()}>重试</button>
           } />
