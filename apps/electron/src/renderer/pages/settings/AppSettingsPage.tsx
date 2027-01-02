@@ -22,11 +22,17 @@ import { routes } from '@/lib/navigate'
 import { Spinner } from '@craft-agent/ui'
 import type { DetailsPageMeta } from '@/lib/navigation-registry'
 import type { NetworkProxySettings } from '../../../shared/types'
-import { ZS_DESIGN } from '@/components/zenskill/designVersionStamp'
+import {
+  APP_VERSION,
+  DESIGN_BASELINE,
+  formatAppVersion,
+  formatDesignBaselineDetail,
+} from '@/components/zenskill/version-display'
 
 import {
   SettingsSection,
   SettingsCard,
+  SettingsCardContent,
   SettingsCardFooter,
   SettingsRow,
   SettingsToggle,
@@ -207,29 +213,37 @@ export default function AppSettingsPage() {
         <ScrollArea className="h-full">
           <div className="px-5 py-7 max-w-3xl mx-auto">
             <div className="space-y-8">
-              {/* 设计版本条（v4.3 件 C5 的「版本条」部分）
-                  ★ 三个数**全部来自生成常量**（`zs/designVersionStamp.ts`，由
-                  `scripts/gen_design_version_stamp.py` 从页面契约 JSON 生成）⇒ 不手抄，
-                  契约一改、--write 一跑，这里跟着变。
-                  ★ 「抽屉入口」（能力矩阵 / 版本审计 V1–V10）按既定决策**不进产品**，
-                  只留只读版本条，避免把设计审计搬进用户界面。 */}
-              <SettingsSection title="设计版本（ZenSkill）">
+              {/* 应用版本 + 界面设计基准（同一区、两个字段，不合并成一条）
+                  ★ 应用版本：桌面应用包版本（apps/electron/package.json，由 version-display.ts 统一格式化）。
+                  ★ 界面设计基准：页面与件对齐的设计稿版本，来自生成常量 designVersionStamp.ts
+                    （scripts/gen_design_version_stamp.py 从页面契约 JSON 生成）⇒ 不手抄，--write 一跑跟着变。
+                  ★ 二者不是同一个东西：设计基准不是应用版本，只在「界面设计基准」字段展示。
+                  ★ 「抽屉入口」（能力矩阵 / 版本审计 V1–V10）按既定决策**不进产品**，只留只读读数。 */}
+              <SettingsSection title="应用版本与界面设计基准（ZenSkill）">
                 <SettingsCard>
-                  <SettingsRow label="界面权威">
+                  <SettingsRow label="应用版本">
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="rounded-full bg-accent/12 px-2 py-[2px] text-accent">
-                        {ZS_DESIGN.version}
+                      <span className="rounded-full bg-accent/12 px-2 py-[2px] font-medium text-accent">
+                        {formatAppVersion(APP_VERSION)}
                       </span>
                       <span className="text-muted-foreground">
-                        冻结于 {ZS_DESIGN.frozenOn} · {ZS_DESIGN.pages} 页 {ZS_DESIGN.components} 件
+                        桌面应用包版本（apps/electron/package.json）
                       </span>
                     </div>
                   </SettingsRow>
-                  <SettingsRow label="口径">
-                    <span className="text-sm text-muted-foreground">
-                      页面与件以该版设计为基准；此处只读，不提供改动入口。
-                    </span>
+                  <SettingsRow label="界面设计基准">
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="rounded-full bg-accent/12 px-2 py-[2px] text-accent">
+                        {DESIGN_BASELINE}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {formatDesignBaselineDetail()}
+                      </span>
+                    </div>
                   </SettingsRow>
+                  <SettingsCardContent className="text-sm text-muted-foreground">
+                    口径：「界面设计基准」是页面与件对齐的设计稿版本，不是应用版本；应用版本以上方「应用版本」为准。此处只读，不提供改动入口。
+                  </SettingsCardContent>
                 </SettingsCard>
               </SettingsSection>
 

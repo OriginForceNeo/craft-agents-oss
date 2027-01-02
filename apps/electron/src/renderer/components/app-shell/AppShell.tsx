@@ -79,7 +79,7 @@ import { PanelStackContainer } from "./PanelStackContainer"
 import { CompactSessionListFilter } from "./CompactSessionListFilter"
 import type { ChatDisplayHandle } from "./ChatDisplay"
 import { LeftSidebar } from "./LeftSidebar"
-import { version as appVersion } from '../../../../package.json'
+import { formatBrandSubtitle } from "@/components/zenskill/version-display"
 import { useSession } from "@/hooks/useSession"
 import { ensureSessionMessagesLoadedAtom } from "@/atoms/sessions"
 import { AppShellProvider, type AppShellContextType } from "@/context/AppShellContext"
@@ -2570,7 +2570,7 @@ function AppShellContent({
                 <span className="min-w-0 leading-tight">
                   <span className="zs-brand-name block font-semibold truncate">ZenSkill</span>
                   <span className="zs-brand-sub block text-faint-foreground truncate">
-                    {`v${appVersion} · 设计稿 D4.2`}
+                    {formatBrandSubtitle()}
                   </span>
                 </span>
               </div>
