@@ -13,17 +13,19 @@ import type { ISessionManager } from '../session-manager-interface'
 const WRITE_TOOL_PREFIXES = ['gtd_', 'inbox_', 'action_', 'project_', 'incubating_']
 const WRITE_TOOLS_EXACT = ['memory_remember', 'goal_set', 'habit_check', 'skill_install', 'skill_uninstall']
 const READ_TOOLS = ['gtd_inbox_list', 'gtd_review', 'action_list', 'project_list', 'incubating_list']
+// Read/write mixed profile tools: only update/set are writes; get must stay
+// silent or `useMcpTool` would refresh → get in a loop.
+const MIXED_PROFILE_TOOLS = ['user_profile', 'assistant_profile']
 
 /**
  * Whether a `callMcpTool` invocation must emit `zenskill:changed`.
- * `user_profile` is a read/write mixed tool: only update/set are writes;
- * `get` must stay silent or `useMcpTool` would refresh → get in a loop.
+ * Profile tools are read/write mixed: only update/set are writes.
  */
 export function isZenSkillWriteToolCall(
   toolName: string,
   args?: Record<string, unknown>,
 ): boolean {
-  if (toolName === 'user_profile') {
+  if (MIXED_PROFILE_TOOLS.includes(toolName)) {
     const action = typeof args?.action === 'string' ? args.action.trim().toLowerCase() : ''
     return action === 'update' || action === 'set'
   }
