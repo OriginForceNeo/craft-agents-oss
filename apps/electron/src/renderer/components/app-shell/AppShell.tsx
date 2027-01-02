@@ -110,7 +110,7 @@ import { resolveEntityColor } from "@craft-agent/shared/colors"
 import * as storage from "@/lib/local-storage"
 import { toast } from "sonner"
 import { ZenSkillToastMount } from "@/components/zenskill/ZenSkillToastMount"
-import { ZenSkillSidebarUserCard } from "@/components/zenskill/SidebarUserCard"
+import { ZenSkillSidebarUserCard as SidebarUserCard } from "@/components/zenskill/SidebarUserCard"
 import { buildDomainNavBuckets } from "@/components/zenskill/zenskill-nav-items"
 import { applyShellNavPolicy, resolveShellNavCollapsed } from "@/components/zenskill/shell-nav-policy"
 import "@/components/zenskill/brand/zenskill-shell.css"
@@ -2931,7 +2931,7 @@ function AppShellContent({
                 {/* Agents section removed */}
                 </div>
                 {/* 侧栏底部用户块（原型 v4.2 .side-user；P0 读 user_profile 真实档案） */}
-                <ZenSkillSidebarUserCard
+                <SidebarUserCard
                   workspaceId={activeWorkspaceId}
                   companionDays={companionDays}
                   onSettingsClick={() => handleSettingsClick()}
